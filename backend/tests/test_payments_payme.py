@@ -110,6 +110,15 @@ def test_check_perform_ok_and_wrong_amount(api, order):
     assert err(missing) == -31050
 
 
+def test_requests_logged_with_order_and_result(api, order, caplog):
+    caplog.set_level("INFO", logger="apps.payments")
+    rpc(api, "CheckPerformTransaction", acc(order))
+    rpc(api, "CheckPerformTransaction", acc(order, amount=100))
+    lines = [r.getMessage() for r in caplog.records if r.name == "apps.payments.payme"]
+    assert any(f"order={order.id}" in m and m.endswith("-> ok") for m in lines)
+    assert any(f"order={order.id} amount=100" in m and "xato -31001" in m for m in lines)
+
+
 def test_plan_price_change_keeps_order_amount(api, order, plan):
     plan.price = 99999
     plan.save()

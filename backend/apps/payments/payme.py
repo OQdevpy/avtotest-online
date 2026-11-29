@@ -314,12 +314,17 @@ class PaymeWebhookView(APIView):
         if handler is None:
             return reply(error=PaymeError(METHOD_NOT_FOUND).as_dict())
 
+        params = payload["params"]
+        # Har so'rov jurnalga: qaysi buyurtma, summa, Payme tranzaksiyasi va natija —
+        # foydalanuvchi to'lov oynasida nega to'xtagani shundan ko'rinadi.
+        ref = (f"order={(params.get('account') or {}).get('order_id', '-')} "
+               f"amount={params.get('amount', '-')} tx={params.get('id', '-')}")
         # Xato ham atomic ichida ushlanadi: 12 soatlik bekor qilish saqlanib qolsin.
         with transaction.atomic():
             try:
-                result = handler(payload["params"], config)
+                result = handler(params, config)
             except PaymeError as e:
-                logger.info("payme %s -> %s", method, e.code)
+                logger.info("payme %s %s -> xato %s%s", method, ref, e.code, f" ({e.data})" if e.data else "")
                 return reply(error=e.as_dict())
-        logger.info("payme %s -> ok", method)
+        logger.info("payme %s %s -> ok", method, ref)
         return reply(result=result)

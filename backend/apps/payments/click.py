@@ -193,9 +193,11 @@ class _ClickView(APIView):
             try:
                 result = type(self).handler(data, config)
             except ClickError as e:
-                logger.info("click action=%s -> %s", self.action, e.code)
+                logger.info("click action=%s order=%s amount=%s -> xato %s", self.action,
+                            data.get("merchant_trans_id"), data.get("amount"), e.code)
                 return reply(e.code)
-        logger.info("click action=%s -> ok", self.action)
+        logger.info("click action=%s order=%s amount=%s -> ok", self.action,
+                    data.get("merchant_trans_id"), data.get("amount"))
         return reply(OK, **result)
 
 
