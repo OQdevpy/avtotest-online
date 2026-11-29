@@ -87,6 +87,13 @@ def _is_invalid_token(exc: Exception | None) -> bool:
                             exceptions.InvalidArgumentError))
 
 
+def _error_text(exc: Exception | None) -> str:
+    """FCM xatosining qisqa matni (turi + xabar) — `PushDevice.last_error` uchun."""
+    if exc is None:
+        return "noma'lum xato"
+    return f"{type(exc).__name__}: {exc}"[:255]
+
+
 def target_devices(notification: Notification):
     qs = PushDevice.objects.filter(is_active=True).select_related("user")
     if notification.audience == Notification.Audience.SELECTED:
@@ -132,17 +139,27 @@ def deliver(notification: Notification) -> tuple[int, int]:
                 logger.exception("push: #%s bo'lagi yuborilmadi", notification.pk)
                 failed += len(chunk)
                 continue
-            invalid = []
+            invalid, delivered = [], []
+            other: dict[str, list[str]] = defaultdict(list)
             for token, (ok, exc) in zip(chunk, results):
                 if ok:
                     sent += 1
+                    delivered.append(token)
                     continue
                 failed += 1
                 if _is_invalid_token(exc):
                     invalid.append(token)
+                else:
+                    other[_error_text(exc)].append(token)
             if invalid:
                 PushDevice.objects.filter(token__in=invalid).update(
                     is_active=False, last_error="yaroqsiz token (FCM)")
+            # Qurilma faol qoladi (vaqtinchalik / sozlama xatosi), lekin sababi
+            # ko'rinadi: admin'da va hisobotlarda nega yetmagani bilinadi.
+            for text, toks in other.items():
+                PushDevice.objects.filter(token__in=toks).update(last_error=text)
+                logger.warning("push: #%s — %s ta qurilma: %s", notification.pk, len(toks), text)
+            PushDevice.objects.filter(token__in=delivered).exclude(last_error="").update(last_error="")
 
     _finish(notification, Status.DONE, sent, failed)
     logger.info("push: #%s yuborildi — %s ta, xato %s ta", notification.pk, sent, failed)

@@ -95,7 +95,19 @@ def test_other_error_counts_failed_keeps_device(sent, django_user_model):
     device(u, "busy")
     sent.fail["busy"] = exceptions.UnavailableError("try later")
     assert push.deliver(note([u])) == (0, 1)
-    assert PushDevice.objects.get(token="busy").is_active
+    d = PushDevice.objects.get(token="busy")
+    assert d.is_active
+    assert d.last_error == "UnavailableError: try later"
+
+
+def test_success_clears_old_error(sent, django_user_model):
+    u = user(django_user_model, "+998901000001")
+    d = device(u, "ok")
+    d.last_error = "UnavailableError: try later"
+    d.save(update_fields=["last_error"])
+    assert push.deliver(note([u])) == (1, 0)
+    d.refresh_from_db()
+    assert d.last_error == ""
 
 
 def test_all_audience_targets_all_active_devices(sent, django_user_model):
