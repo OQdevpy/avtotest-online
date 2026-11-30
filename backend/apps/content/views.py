@@ -111,7 +111,10 @@ def annotate_lesson_progress(qs, user, request=None):
             .values("score")[:1]
         )
         qs = qs.annotate(best_score=Subquery(best))
-    return qs
+    # Count() bilan GROUP BY so'rovida Django Meta.ordering'ni qo'llamaydi — tartib
+    # aniq berilmasa Postgres darslarni tasodifiy (tahrirlanganlarini oxirida)
+    # qaytaradi. Mobil ilova ro'yxatni shu tartibda ko'rsatadi.
+    return qs.order_by("order", "id")
 
 
 # --- Sections ---------------------------------------------------------------
@@ -132,6 +135,7 @@ class SectionListView(LangSerializerContextMixin, generics.ListAPIView):
             Section.objects
             .annotate(lesson_count=Count("lessons", distinct=True))
             .prefetch_related(Prefetch("lessons", queryset=lessons))
+            .order_by("order", "id")
         )
 
 
@@ -148,6 +152,7 @@ class SectionDetailView(LangSerializerContextMixin, generics.RetrieveAPIView):
             Section.objects
             .annotate(lesson_count=Count("lessons", distinct=True))
             .prefetch_related(Prefetch("lessons", queryset=lessons))
+            .order_by("order", "id")
         )
 
 
@@ -363,6 +368,40 @@ class ExamGenerateView(APIView):
                 "questions": data,
             }
         )
+
+
+class SectionTestView(APIView):
+    """Bo'lim bo'yicha oraliq test: bo'limdagi barcha darslardan tasodifiy savollar.
+
+    `?count=` (standart 20, ko'pi bilan 50). Shakli `exam/generate/` bilan bir xil;
+    `?mode=study` da javob kaliti ochiq keladi (mobil test darhol tekshiradi).
+    O'tish chegarasi imtihondagidek 90% (20 tadan 18).
+    """
+
+    def get(self, request, pk):
+        section = generics.get_object_or_404(Section, pk=pk)
+        try:
+            count = int(request.query_params.get("count", 20))
+        except ValueError:
+            count = 20
+        count = max(1, min(count, 50))
+
+        pool = visible_questions(request).filter(lesson__section=section)
+        ids = list(pool.values_list("id", flat=True))
+        picked = random.sample(ids, min(count, len(ids)))
+        by_id = {q.id: q for q in pool.filter(id__in=picked).prefetch_related("answers")}
+        questions = [by_id[i] for i in picked if i in by_id]
+
+        context = {"request": request, "lang": resolve_lang(request)}
+        data = question_serializer_for(request)(questions, many=True, context=context).data
+        n = len(data)
+        return Response({
+            "section": section.pk,
+            "count": n,
+            "minutes": max(5, round(n * 25 / 20)),
+            "pass_score": -(-n * 9 // 10),  # ceil(n * 0.9)
+            "questions": data,
+        })
 
 
 # --- Blits ------------------------------------------------------------------

@@ -344,12 +344,48 @@ export default function QuestionDetail() {
   };
 
   // Izoh rasmi tanlash
+  const setDescFile = (file) => {
+    setPendingDescFile(file);
+    setPendingDescPreview(URL.createObjectURL(file));
+  };
   const handleDescImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setPendingDescFile(file);
-    const url = URL.createObjectURL(file);
-    setPendingDescPreview(url);
+    setDescFile(file);
+  };
+
+  // Izoh rasmini nusxalab qo'yish: tahrir rejimida Ctrl+V (skrinshot yoki
+  // brauzerdan "Copy image") — buferda rasm bo'lsa izoh rasmi bo'ladi.
+  useEffect(() => {
+    if (!editing) return undefined;
+    const onPaste = (e) => {
+      const item = [...(e.clipboardData?.items || [])]
+        .find((it) => it.kind === 'file' && it.type.startsWith('image/'));
+      const file = item?.getAsFile();
+      if (!file) return; // oddiy matn — odatdagidek qo'yiladi
+      e.preventDefault();
+      const ext = file.type.split('/')[1] || 'png';
+      setDescFile(new File([file], `izoh-${Date.now()}.${ext}`, { type: file.type }));
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [editing]);
+
+  const pasteDescImage = async () => {
+    try {
+      const items = await navigator.clipboard.read();
+      for (const it of items) {
+        const type = it.types.find((tp) => tp.startsWith('image/'));
+        if (type) {
+          const blob = await it.getType(type);
+          setDescFile(new File([blob], `izoh-${Date.now()}.${type.split('/')[1] || 'png'}`, { type }));
+          return;
+        }
+      }
+      alert("Buferda rasm yo'q. Avval rasmni nusxalang (Copy image yoki skrinshot).");
+    } catch {
+      alert("Brauzer buferni o'qishga ruxsat bermadi. Rasmni nusxalab, Ctrl+V bosing.");
+    }
   };
 
   // Izoh rasmi manbai
@@ -582,6 +618,13 @@ export default function QuestionDetail() {
                     >
                       📁 Fayldan yuklash
                     </button>
+                    <button
+                      onClick={pasteDescImage}
+                      title="Nusxalangan rasmni qo'yish (yoki Ctrl+V)"
+                      className="text-xs px-2 py-1 bg-emerald-600 text-white rounded cursor-pointer hover:bg-emerald-700"
+                    >
+                      📋 Nusxadan qo'yish
+                    </button>
                   </div>
                 )}
               </div>
@@ -620,7 +663,7 @@ export default function QuestionDetail() {
                       </div>
                     );
                   })() : (
-                    <p className="text-slate-500 text-xs">Izoh rasmi kiritilmagan</p>
+                    <p className="text-slate-500 text-xs">Izoh rasmi kiritilmagan — rasmni nusxalab Ctrl+V bosing</p>
                   )}
                 </div>
               ) : (
