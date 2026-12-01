@@ -1,0 +1,592 @@
+{
+ "source": "Yo'l harakati qoidalari (VMQ 172, 12.04.2022) — bandlar har shpargalkada ko'rsatilgan",
+ "sheets": [
+  {
+   "slug": "tezlik",
+   "icon": "gauge",
+   "title": {
+    "uz": "Ruxsat etilgan tezlik",
+    "ru": "Разрешённая скорость",
+    "cry": "Рухсат этилган тезлик"
+   },
+   "subtitle": {
+    "uz": "Aholi punktlarida, tashqarida va maxsus hollarda",
+    "ru": "В населённых пунктах, вне их и в особых случаях",
+    "cry": "Аҳоли пунктларида, ташқарида ва махсус ҳолларда"
+   },
+   "bands": "78–80",
+   "sections": [
+    {
+     "title": {
+      "uz": "Aholi punktlarida",
+      "ru": "В населённых пунктах",
+      "cry": "Аҳоли пунктларида"
+     },
+     "rows": [
+      {
+       "value": "70",
+       "unit": {
+        "uz": "km/soat",
+        "ru": "км/ч",
+        "cry": "км/соат"
+       },
+       "label": {
+        "uz": "Aholi punktlarida (umumiy)",
+        "ru": "В населённых пунктах (общее)",
+        "cry": "Аҳоли пунктларида (умумий)"
+       }
+      },
+      {
+       "value": "60",
+       "unit": {
+        "uz": "km/soat",
+        "ru": "км/ч",
+        "cry": "км/соат"
+       },
+       "label": {
+        "uz": "Toshkent, Nukus, viloyat va tuman markazlari, shaharlar",
+        "ru": "Ташкент, Нукус, центры областей и районов, города",
+        "cry": "Тошкент, Нукус, вилоят ва туман марказлари, шаҳарлар"
+       }
+      },
+      {
+       "value": "30",
+       "unit": {
+        "uz": "km/soat",
+        "ru": "км/ч",
+        "cry": "км/соат"
+       },
+       "label": {
+        "uz": "Maktab va bog'chaga 300 metrdan kam masofada (belgi bo'lsa)",
+        "ru": "Ближе 300 м к школе и детсаду (при наличии знаков)",
+        "cry": "Мактаб ва боғчага 300 метрдан кам масофада (белги бўлса)"
+       }
+      },
+      {
+       "value": "20",
+       "unit": {
+        "uz": "km/soat",
+        "ru": "км/ч",
+        "cry": "км/соат"
+       },
+       "label": {
+        "uz": "Turar joy dahalari va hovlilar",
+        "ru": "Жилые зоны и дворовые территории",
+        "cry": "Турар жой даҳалари ва ҳовлилар"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "uz": "Aholi punktlaridan tashqarida",
+      "ru": "Вне населённых пунктов",
+      "cry": "Аҳоли пунктларидан ташқарида"
+     },
+     "rows": [
+      {
+       "value": "100",
+       "unit": {
+        "uz": "km/soat",
+        "ru": "км/ч",
+        "cry": "км/соат"
+       },
+       "label": {
+        "uz": "Yengil avtomobil, 3,5 t gacha yuk avtomobili",
+        "ru": "Легковые, грузовые до 3,5 т",
+        "cry": "Енгил автомобил, 3,5 т гача юк автомобили"
+       }
+      },
+      {
+       "value": "90",
+       "unit": {
+        "uz": "km/soat",
+        "ru": "км/ч",
+        "cry": "км/соат"
+       },
+       "label": {
+        "uz": "Shaharlararo avtobus va mikroavtobus",
+        "ru": "Междугородние автобусы и микроавтобусы",
+        "cry": "Шаҳарлараро автобус ва микроавтобус"
+       }
+      },
+      {
+       "value": "80",
+       "unit": {
+        "uz": "km/soat",
+        "ru": "км/ч",
+        "cry": "км/соат"
+       },
+       "label": {
+        "uz": "Boshqa avtobuslar, tirkamali yengil avtomobil, mototsikl, 3,5 t dan ortiq yuk",
+        "ru": "Прочие автобусы, легковые с прицепом, мотоциклы, грузовые свыше 3,5 т",
+        "cry": "Бошқа автобуслар, тиркамали енгил автомобил, мотоцикл, 3,5 т дан ортиқ юк"
+       }
+      },
+      {
+       "value": "70",
+       "unit": {
+        "uz": "km/soat",
+        "ru": "км/ч",
+        "cry": "км/соат"
+       },
+       "label": {
+        "uz": "Tirkamali yuk avtomobili",
+        "ru": "Грузовые с прицепом",
+        "cry": "Тиркамали юк автомобили"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "uz": "Har qanday yo'lda",
+      "ru": "На любых дорогах",
+      "cry": "Ҳар қандай йўлда"
+     },
+     "rows": [
+      {
+       "value": "60",
+       "unit": {
+        "uz": "km/soat",
+        "ru": "км/ч",
+        "cry": "км/соат"
+       },
+       "label": {
+        "uz": "Yukxonasida odam tashiyotgan yuk avtomobili",
+        "ru": "Грузовые, перевозящие людей в кузове",
+        "cry": "Юкхонасида одам ташиётган юк автомобили"
+       }
+      },
+      {
+       "value": "60",
+       "unit": {
+        "uz": "km/soat",
+        "ru": "км/ч",
+        "cry": "км/соат"
+       },
+       "label": {
+        "uz": "Bolalar guruhini tashiyotgan transport",
+        "ru": "Перевозка организованных групп детей",
+        "cry": "Болалар гуруҳини ташиётган транспорт"
+       }
+      },
+      {
+       "value": "50",
+       "unit": {
+        "uz": "km/soat",
+        "ru": "км/ч",
+        "cry": "км/соат"
+       },
+       "label": {
+        "uz": "Shatakka olgan transport vositasi",
+        "ru": "Транспорт, буксирующий механическое ТС",
+        "cry": "Шатакка олган транспорт воситаси"
+       }
+      }
+     ]
+    }
+   ],
+   "order": 1
+  },
+  {
+   "slug": "toxtash",
+   "icon": "ban",
+   "title": {
+    "uz": "To'xtash taqiqlangan masofalar",
+    "ru": "Где запрещена остановка",
+    "cry": "Тўхташ тақиқланган масофалар"
+   },
+   "subtitle": {
+    "uz": "Qayerdan necha metr ichida to'xtab bo'lmaydi",
+    "ru": "За сколько метров нельзя останавливаться",
+    "cry": "Қаердан неча метр ичида тўхтаб бўлмайди"
+   },
+   "bands": "91–92",
+   "sections": [
+    {
+     "title": {
+      "uz": "To'xtash taqiqlanadi",
+      "ru": "Остановка запрещена",
+      "cry": "Тўхташ тақиқланади"
+     },
+     "rows": [
+      {
+       "value": "10",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Piyodalar o'tish joyidan oldin",
+        "ru": "Перед пешеходным переходом",
+        "cry": "Пиёдалар ўтиш жойидан олдин"
+       }
+      },
+      {
+       "value": "10",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Velosiped yo'lkasi bilan kesishuvdan oldin",
+        "ru": "Перед пересечением с велодорожкой",
+        "cry": "Велосипед йўлкаси билан кесишувдан олдин"
+       }
+      },
+      {
+       "value": "15",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Bekat va yo'nalishli transport to'xtash joyidan (oldin va keyin)",
+        "ru": "От остановки маршрутных ТС (до и после)",
+        "cry": "Бекат ва йўналишли транспорт тўхташ жойидан (олдин ва кейин)"
+       }
+      },
+      {
+       "value": "30",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Kesishayotgan qatnov qismi chetigacha (chorrahada)",
+        "ru": "До края пересекаемой проезжей части (перекрёсток)",
+        "cry": "Кесишаётган қатнов қисми четигача (чорраҳада)"
+       }
+      },
+      {
+       "value": "30",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Qayrilib olish joyidan (oldin va keyin)",
+        "ru": "От места разворота (до и после)",
+        "cry": "Қайрилиб олиш жойидан (олдин ва кейин)"
+       }
+      },
+      {
+       "value": "3",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "To'xtagan avtomobil bilan sidirg'a chiziq orasi bundan kam bo'lsa",
+        "ru": "Если до сплошной линии остаётся меньше",
+        "cry": "Тўхтаган автомобил билан сидирға чизиқ ораси бундан кам бўлса"
+       }
+      },
+      {
+       "value": "100",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Ko'rinish shundan kam bo'lgan do'nglik va xavfli burilishlarda",
+        "ru": "Видимость меньше — у переломов профиля и опасных поворотов",
+        "cry": "Кўриниш шундан кам бўлган дўнглик ва хавфли бурилишларда"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "uz": "To'xtab turish taqiqlanadi",
+      "ru": "Стоянка запрещена",
+      "cry": "Тўхтаб туриш тақиқланади"
+     },
+     "rows": [
+      {
+       "value": "50",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Temir yo'l kesishmasining ikkala tomonida",
+        "ru": "С обеих сторон железнодорожного переезда",
+        "cry": "Темир йўл кесишмасининг иккала томонида"
+       }
+      }
+     ]
+    }
+   ],
+   "order": 2
+  },
+  {
+   "slug": "avariya-belgisi",
+   "icon": "triangle",
+   "title": {
+    "uz": "Avariya to'xtash belgisi",
+    "ru": "Знак аварийной остановки",
+    "cry": "Авария тўхташ белгиси"
+   },
+   "subtitle": {
+    "uz": "Belgi transportdan qancha masofaga qo'yiladi",
+    "ru": "На каком расстоянии выставляется знак",
+    "cry": "Белги транспортдан қанча масофага қўйилади"
+   },
+   "bands": "51",
+   "sections": [
+    {
+     "title": {
+      "uz": "Kamida",
+      "ru": "Не менее",
+      "cry": "Камида"
+     },
+     "rows": [
+      {
+       "value": "15",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Aholi punktida",
+        "ru": "В населённом пункте",
+        "cry": "Аҳоли пунктида"
+       }
+      },
+      {
+       "value": "30",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Aholi punktidan tashqarida",
+        "ru": "Вне населённого пункта",
+        "cry": "Аҳоли пунктидан ташқарида"
+       }
+      }
+     ]
+    }
+   ],
+   "order": 3
+  },
+  {
+   "slug": "shatakka-olish",
+   "icon": "link",
+   "title": {
+    "uz": "Shatakka olish",
+    "ru": "Буксировка",
+    "cry": "Шатакка олиш"
+   },
+   "subtitle": {
+    "uz": "Ulagich uzunligi, umumiy chegara va tezlik",
+    "ru": "Длина сцепки, общая длина и скорость",
+    "cry": "Улагич узунлиги, умумий чегара ва тезлик"
+   },
+   "bands": "80, 144–145",
+   "sections": [
+    {
+     "title": {
+      "uz": "Masofa va chegaralar",
+      "ru": "Расстояния и ограничения",
+      "cry": "Масофа ва чегаралар"
+     },
+     "rows": [
+      {
+       "value": "4–6",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Egiluvchan ulagich bilan avtomobillar orasidagi masofa",
+        "ru": "Расстояние при гибкой сцепке",
+        "cry": "Эгилувчан улагич билан автомобиллар орасидаги масофа"
+       }
+      },
+      {
+       "value": "≤ 4",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Qattiq ulagich bilan",
+        "ru": "При жёсткой сцепке",
+        "cry": "Қаттиқ улагич билан"
+       }
+      },
+      {
+       "value": "≤ 20",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Ikki avtomobil va ulagichning umumiy uzunligi",
+        "ru": "Общая длина двух ТС со сцепкой",
+        "cry": "Икки автомобил ва улагичнинг умумий узунлиги"
+       }
+      },
+      {
+       "value": "50",
+       "unit": {
+        "uz": "km/soat",
+        "ru": "км/ч",
+        "cry": "км/соат"
+       },
+       "label": {
+        "uz": "Shatakka olgandagi eng yuqori tezlik",
+        "ru": "Максимальная скорость при буксировке",
+        "cry": "Шатакка олгандаги энг юқори тезлик"
+       }
+      }
+     ]
+    }
+   ],
+   "order": 4
+  },
+  {
+   "slug": "yuk-gabarit",
+   "icon": "box",
+   "title": {
+    "uz": "Yuk va gabarit o'lchamlari",
+    "ru": "Груз и габариты",
+    "cry": "Юк ва габарит ўлчамлари"
+   },
+   "subtitle": {
+    "uz": "Qachon belgi va kelishuv kerak bo'ladi",
+    "ru": "Когда нужны знак и согласование",
+    "cry": "Қачон белги ва келишув керак бўлади"
+   },
+   "bands": "163–164",
+   "sections": [
+    {
+     "title": {
+      "uz": "\"Katta o'lchamli yuk\" belgisi kerak, agar yuk chiqib tursa",
+      "ru": "Знак «Крупногабаритный груз», если груз выступает",
+      "cry": "\"Катта ўлчамли юк\" белгиси керак, агар юк чиқиб турса"
+     },
+     "rows": [
+      {
+       "value": "> 1",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Old yoki orqa tomonga",
+        "ru": "Вперёд или назад",
+        "cry": "Олд ёки орқа томонга"
+       }
+      },
+      {
+       "value": "> 0,4",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Yon tomonga (gabarit chetidan)",
+        "ru": "В сторону (от края габарита)",
+        "cry": "Ён томонга (габарит четидан)"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "uz": "DYHXX bilan kelishish kerak, agar",
+      "ru": "Нужно согласование с ГБДД, если",
+      "cry": "ДЙҲХХ билан келишиш керак, агар"
+     },
+     "rows": [
+      {
+       "value": "> 2,55",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Eni (refrijerator va izotermik kuzov — 2,6 m)",
+        "ru": "Ширина (рефрижератор и изотерм. кузов — 2,6 м)",
+        "cry": "Эни (рефрижератор ва изотермик кузов — 2,6 м)"
+       }
+      },
+      {
+       "value": "> 4",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Balandligi (yo'l sathidan)",
+        "ru": "Высота (от дороги)",
+        "cry": "Баландлиги (йўл сатҳидан)"
+       }
+      },
+      {
+       "value": "> 12",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Yakka avtomobil uzunligi",
+        "ru": "Длина одиночного ТС",
+        "cry": "Якка автомобил узунлиги"
+       }
+      },
+      {
+       "value": "> 20",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Avtopoyezd uzunligi",
+        "ru": "Длина автопоезда",
+        "cry": "Автопоезд узунлиги"
+       }
+      },
+      {
+       "value": "> 2",
+       "unit": {
+        "uz": "metr",
+        "ru": "м",
+        "cry": "метр"
+       },
+       "label": {
+        "uz": "Yuk old yoki orqa nuqtadan chiqib tursa",
+        "ru": "Груз выступает спереди или сзади",
+        "cry": "Юк олд ёки орқа нуқтадан чиқиб турса"
+       }
+      }
+     ]
+    }
+   ],
+   "order": 5
+  }
+ ]
+}

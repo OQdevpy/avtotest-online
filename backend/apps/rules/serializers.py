@@ -1,0 +1,83 @@
+from rest_framework import serializers
+
+from common.lang import DEFAULT_LANG, TranslatedField
+
+from .models import CheatSheet, RoadSign, RuleChapter, RuleItem, SignGroup
+
+
+def _tr(value, lang):
+    """{"uz","ru","cry"} lug'atdan tilni tanlaydi (bo'lmasa uz)."""
+    if not isinstance(value, dict):
+        return value
+    return value.get(lang) or value.get(DEFAULT_LANG) or ""
+
+
+class RoadSignSerializer(serializers.ModelSerializer):
+    name = TranslatedField("name")
+    description = TranslatedField("description")
+    image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = RoadSign
+        fields = ("id", "code", "name", "description", "image_url", "image_credit")
+
+    def get_image_url(self, obj):
+        if not obj.image:
+            return None
+        request = self.context.get("request")
+        return request.build_absolute_uri(obj.image.url) if request else obj.image.url
+
+
+class SignGroupSerializer(serializers.ModelSerializer):
+    name = TranslatedField("name")
+    intro = TranslatedField("intro")
+    signs = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SignGroup
+        fields = ("id", "num", "name", "intro", "signs")
+
+    def get_signs(self, obj):
+        signs = [s for s in obj.signs.all() if s.is_active]
+        return RoadSignSerializer(signs, many=True, context=self.context).data
+
+
+class RuleItemSerializer(serializers.ModelSerializer):
+    text = TranslatedField("text")
+
+    class Meta:
+        model = RuleItem
+        fields = ("num", "text")
+
+
+class RuleChapterSerializer(serializers.ModelSerializer):
+    title = TranslatedField("title")
+    items = RuleItemSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = RuleChapter
+        fields = ("num", "title", "items")
+
+
+class CheatSheetSerializer(serializers.ModelSerializer):
+    title = TranslatedField("title")
+    subtitle = TranslatedField("subtitle")
+    sections = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CheatSheet
+        fields = ("slug", "icon", "title", "subtitle", "bands", "sections")
+
+    def get_sections(self, obj):
+        lang = self.context.get("lang", DEFAULT_LANG)
+        return [
+            {
+                "title": _tr(sec.get("title"), lang),
+                "rows": [
+                    {"value": r.get("value", ""), "unit": _tr(r.get("unit") or "", lang),
+                     "label": _tr(r.get("label"), lang)}
+                    for r in sec.get("rows", [])
+                ],
+            }
+            for sec in obj.sections or []
+        ]
