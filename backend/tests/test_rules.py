@@ -47,3 +47,33 @@ def test_rules_text_and_cheatsheets(api, student, auth):
 
 def test_rules_require_auth(api):
     assert api.get("/api/v1/rules/signs/").status_code == 401
+
+
+def test_import_sign_images_uses_uz_files_and_keeps_existing(monkeypatch, tmp_path, settings):
+    import json as _json
+
+    from apps.rules.management.commands import import_sign_images as cmd
+
+    settings.MEDIA_ROOT = str(tmp_path)
+    RoadSign.objects.filter(code="3.2").update(image="signs/old.png")
+    calls = []
+
+    def fake_get(url, **kw):
+        calls.append(url)
+        if "api.php" in url:
+            return _json.dumps({"query": {"pages": [
+                {"title": "File:UZ road sign 3.1.svg", "imageinfo": [{
+                    "url": "https://upload.example/3.1.svg",
+                    "extmetadata": {"Artist": {"value": "<a>Ali</a>"}, "LicenseShortName": {"value": "CC BY-SA 4.0"}}}]},
+                {"title": "File:UZ road sign 3.2.svg", "imageinfo": [{"url": "https://upload.example/3.2.svg", "extmetadata": {}}]},
+                {"title": "File:Nope.svg", "missing": True},
+            ]}}).encode()
+        return b"<svg/>"
+
+    monkeypatch.setattr(cmd, "http_get", fake_get)
+    monkeypatch.setattr(cmd.time, "sleep", lambda s: None)
+    call_command("import_sign_images", verbosity=0)
+    s31 = RoadSign.objects.get(code="3.1")
+    assert s31.image.name.startswith("signs/3.1") and s31.image_credit == "Wikimedia Commons · Ali · CC BY-SA 4.0"
+    assert RoadSign.objects.get(code="3.2").image.name == "signs/old.png"  # admin rasmi saqlandi
+    assert "https://upload.example/3.2.svg" not in calls
