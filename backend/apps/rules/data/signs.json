@@ -1142,11 +1142,11 @@
   },
   {
    "code": "3.35",
-   "group": 7,
-   "name_uz": "Ekologik zona hududida “o'rta",
-   "description_uz": "va “zararli” ekologik toifalarga ega avtotransport vositalari harakatlanishi taqiqlangan.\nYo'l harakati qoidalariga",
-   "name_cry": "Экологик зона ҳудудида «ўрта",
-   "description_cry": "ва «зарарли» экологик тоифаларга эга автотранспорт воситалари ҳаракатланиши тақиқланган.\nЙўл ҳаракати қоидаларига",
+   "group": 3,
+   "name_uz": "Ekologik zonada \"o'rta\" va \"zararli\" toifadagi avtotransport harakatlanishi taqiqlangan",
+   "description_uz": "Ekologik zona hududida \"o'rta\" va \"zararli\" ekologik toifalarga ega avtotransport vositalari harakatlanishi taqiqlangan.\n3.35 belgisi ekologik zona hududiga kirishdan 150 — 300 metr oldin o'rnatiladi.",
+   "name_cry": "Экологик зонада \"ўрта\" ва \"зарарли\" тоифадаги автотранспорт ҳаракатланиши тақиқланган",
+   "description_cry": "Экологик зона ҳудудида \"ўрта\" ва \"зарарли\" экологик тоифаларга эга автотранспорт воситалари ҳаракатланиши тақиқланган.\n3.35 белгиси экологик зона ҳудудига киришдан 150 — 300 метр олдин ўрнатилади.",
    "order": 98
   },
   {

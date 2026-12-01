@@ -33,10 +33,20 @@ for lang in ("uz", "ru", "cry"):
     for g in S[lang]:
         for s in g["signs"]:
             for code in s["codes"]:
-                rec = signs.setdefault(code, {"code": code, "group": g["num"]})
+                # Guruh — kodning birinchi raqami (lex.uz ilova oxirida ba'zi belgilar takrorlanadi)
+                rec = signs.setdefault(code, {"code": code, "group": int(code.split(".")[0])})
                 if f"name_{lang}" in rec:  # takror kod (masalan 5.48) — izohni qo'shamiz
                     rec[f"description_{lang}"] = join([rec[f"description_{lang}"], *s["desc"]]); continue
                 rec[f"name_{lang}"] = clean(s["name"]); rec[f"description_{lang}"] = join(s["desc"])
+# 3.35 lex.uz da qo'shtirnoqsiz va ichki qo'shtirnoqlar bilan yozilgan — qo'lda to'g'rilaymiz
+FIX = {"3.35": {
+    "name_uz": "Ekologik zonada \"o'rta\" va \"zararli\" toifadagi avtotransport harakatlanishi taqiqlangan",
+    "description_uz": "Ekologik zona hududida \"o'rta\" va \"zararli\" ekologik toifalarga ega avtotransport vositalari harakatlanishi taqiqlangan.\n3.35 belgisi ekologik zona hududiga kirishdan 150 — 300 metr oldin o'rnatiladi.",
+    "name_cry": "Экологик зонада \"ўрта\" ва \"зарарли\" тоифадаги автотранспорт ҳаракатланиши тақиқланган",
+    "description_cry": "Экологик зона ҳудудида \"ўрта\" ва \"зарарли\" экологик тоифаларга эга автотранспорт воситалари ҳаракатланиши тақиқланган.\n3.35 белгиси экологик зона ҳудудига киришдан 150 — 300 метр олдин ўрнатилади.",
+}}
+for code, vals in FIX.items():
+    signs[code].update(vals); signs[code]["group"] = int(code.split(".")[0])
 out_signs = sorted(signs.values(), key=lambda r: ck(r["code"]))
 for i, r in enumerate(out_signs): r["order"] = i + 1
 json.dump({"source": "https://lex.uz/docs/-5953883 (VMQ 172, 12.04.2022), 1-ilova", "groups": groups, "signs": out_signs},
