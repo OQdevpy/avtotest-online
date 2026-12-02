@@ -20,6 +20,35 @@ const COLORS = [
   { color: '#7C3AED', label: 'Binafsha' }, { color: '#111827', label: 'Qora' },
 ];
 
+// Belgilar ro'yxati bir marta yuklanadi (muharrir va tanlash oynasi uchun umumiy)
+let signsPromise = null;
+function loadSigns() {
+  if (!signsPromise) {
+    signsPromise = fetchJSON('/manage/rules/signs/').catch(() => { signsPromise = null; return []; });
+  }
+  return signsPromise;
+}
+
+const SIGN_IMG = /<img\b[^>]*\bdata-sign="([\d.]+)"[^>]*>/g;
+
+// Rasmi hali yuklanmagan belgi uchun muharrirda ko'rinadigan o'rinbosar
+function signPlaceholder(code) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect x="2" y="2" width="60" height="60" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="3" stroke-dasharray="6 4"/><text x="32" y="38" font-family="sans-serif" font-size="15" font-weight="700" fill="#be123c" text-anchor="middle">${code}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+// Saqlangan HTML'da faqat kod bor — muharrirda ko'rinishi uchun src qo'shamiz
+function withSignSrc(html, signs) {
+  const urls = Object.fromEntries(signs.map((s) => [s.code, s.image_url]));
+  return (html || '').replace(SIGN_IMG, (_, code) =>
+    `<img data-sign="${code}" alt="${code}" src="${urls[code] || signPlaceholder(code)}">`);
+}
+
+// Saqlashda src olib tashlanadi: rasm keyin almashtirilsa ham matn joriy rasmni ko'rsatadi
+function stripSignSrc(html) {
+  return (html || '').replace(SIGN_IMG, (_, code) => `<img data-sign="${code}" alt="${code}">`);
+}
+
 function uploadAdapterPlugin(uploadUrl) {
   return function UploadAdapter(editor) {
     editor.plugins.get('FileRepository').createUploadAdapter = (loader) => ({
@@ -37,6 +66,18 @@ function uploadAdapterPlugin(uploadUrl) {
 export default function RichEditor({ value, onChange, uploadUrl = '/manage/rich-image/', placeholder, signs = false, minHeight }) {
   const editorRef = useRef(null);
   const [picker, setPicker] = useState(false);
+  // Matnda belgi bo'lsa — muharrir belgilar ro'yxati kelgach ochiladi (rasmlar ko'rinsin)
+  const needsSigns = signs || /data-sign="/.test(value || '');
+  const [signList, setSignList] = useState(null);
+  useEffect(() => {
+    if (needsSigns) loadSigns().then(setSignList);
+  }, [needsSigns]);
+  // Boshlang'ich ma'lumot faqat bir marta olinadi (CKEditor data'ni keyin qayta o'qimaydi)
+  const initialData = useMemo(
+    () => (signList ? withSignSrc(value, signList) : value || ''),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [signList],
+  );
   const config = useMemo(() => ({
     licenseKey: 'GPL',
     language: 'uz',
@@ -89,20 +130,24 @@ export default function RichEditor({ value, onChange, uploadUrl = '/manage/rich-
             className="text-xs px-2 py-1 rounded bg-rose-600 text-white hover:bg-rose-700">🚦 Belgi qo'yish</button>
         </div>
       )}
-      <CKEditor
-        editor={ClassicEditor}
-        config={config}
-        data={value || ''}
-        onReady={(editor) => { editorRef.current = editor; }}
-        onChange={(_, editor) => onChange(editor.getData())}
-      />
+      {needsSigns && !signList ? (
+        <div className="rounded border border-slate-600 bg-white/5 p-4 text-sm text-slate-400">Yuklanmoqda…</div>
+      ) : (
+        <CKEditor
+          editor={ClassicEditor}
+          config={config}
+          data={initialData}
+          onReady={(editor) => { editorRef.current = editor; }}
+          onChange={(_, editor) => onChange(stripSignSrc(editor.getData()))}
+        />
+      )}
       {picker && (
         <SignPicker
           onClose={() => setPicker(false)}
           onPick={(sign) => {
             const editor = editorRef.current;
             if (editor) {
-              const html = `<img data-sign="${sign.code}" alt="${sign.code}" src="${sign.image_url || ''}">`;
+              const html = `<img data-sign="${sign.code}" alt="${sign.code}" src="${sign.image_url || signPlaceholder(sign.code)}">`;
               editor.model.insertContent(editor.data.toModel(editor.data.processor.toView(html)));
             }
             setPicker(false);
@@ -123,7 +168,7 @@ export function RichView({ html, mediaBase = '' }) {
 function SignPicker({ onPick, onClose }) {
   const [signs, setSigns] = useState([]);
   const [q, setQ] = useState('');
-  useEffect(() => { fetchJSON('/manage/rules/signs/').then(setSigns).catch(() => setSigns([])); }, []);
+  useEffect(() => { loadSigns().then(setSigns); }, []);
   const k = q.trim().toLowerCase();
   const list = signs.filter((s) => !k || s.code.startsWith(k) || (s.name_uz || '').toLowerCase().includes(k));
   return (

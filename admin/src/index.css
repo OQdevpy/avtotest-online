@@ -51,4 +51,14 @@ body {
 .rich-view td, .rich-view th { border: 1px solid #475569; padding: 4px 8px; }
 
 .rich-view img[data-sign] { width: 64px; height: 64px; object-fit: contain; vertical-align: middle; margin: 2px 4px; }
-.rich-editor .ck-content img[data-sign] { width: 64px; height: 64px; object-fit: contain; }
+.rich-editor .ck-content img[data-sign] { width: 64px; height: 64px; object-fit: contain; display: inline-block; vertical-align: middle; margin: 2px 4px; }
+/* Tailwind preflight sarlavha/ro'yxat uslublarini o'chiradi — muharrir ichida qaytaramiz */
+.rich-editor .ck-content { font-size: 15px; line-height: 1.6; }
+.rich-editor .ck-content p { margin: 0 0 .6em; }
+.rich-editor .ck-content h3 { font-size: 1.2em; font-weight: 700; margin: .7em 0 .3em; }
+.rich-editor .ck-content h4 { font-size: 1.05em; font-weight: 700; margin: .6em 0 .3em; color: #1e3a8a; }
+.rich-editor .ck-content ul { list-style: disc; padding-left: 1.6em; margin: 0 0 .6em; }
+.rich-editor .ck-content ol { list-style: decimal; padding-left: 1.6em; margin: 0 0 .6em; }
+.rich-editor .ck-content li { margin: .15em 0; }
+.rich-editor .ck-content blockquote { border-left: 4px solid #f59e0b; background: #fffbeb; padding: .5em .9em; margin: .6em 0; font-style: normal; }
+.rich-editor .ck-content a { color: #2563eb; text-decoration: underline; }
