@@ -117,3 +117,22 @@ def test_import_keeps_admin_edits_unless_reset():
     assert ch.items.first().text_uz == "<p>Tahrir</p>"
     call_command("import_rules", "--reset", verbosity=0)
     assert RoadSign.objects.get(code="3.1").name_uz == "Kirish taqiqlangan"
+
+
+def test_guides_loaded_only_into_empty_fields(monkeypatch, tmp_path):
+    import json as _json
+
+    from apps.rules.management.commands import import_rules as cmd
+
+    (tmp_path / "yhq_guides.json").write_text(_json.dumps({"chapters": {
+        "11": {"guide_uz": '<p>Tez</p><img data-sign="3.24"><script>x</script>', "guide_ru": "<p>Быстро</p>", "guide_cry": "<p>Тез</p>"},
+        "12": {"guide_uz": "<p>Quvib o'tish</p>", "guide_ru": "", "guide_cry": ""},
+    }}))
+    RuleChapter.objects.filter(num=12).update(guide_uz="<p>Admin yozgan</p>")
+    monkeypatch.setattr(cmd, "DATA", tmp_path)
+    c = cmd.Command()
+    c.reset = False
+    assert c.load_guides() == 1
+    ch11 = RuleChapter.objects.get(num=11)
+    assert ch11.guide_uz == '<p>Tez</p><img data-sign="3.24">' and ch11.guide_ru == "<p>Быстро</p>"
+    assert RuleChapter.objects.get(num=12).guide_uz == "<p>Admin yozgan</p>"

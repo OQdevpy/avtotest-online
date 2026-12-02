@@ -15,6 +15,7 @@ from django.core.files import File
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from apps.content.rich import sanitize
 from apps.rules.models import CheatSheet, RoadSign, RuleChapter, RuleItem, SignGroup
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -64,6 +65,8 @@ class Command(BaseCommand):
             ])
             n_items += len(c["items"])
 
+        n_guides = self.load_guides()
+
         sheets = json.loads((DATA / "cheatsheets.json").read_text(encoding="utf-8"))
         for sh in sheets["sheets"]:
             self.put(CheatSheet, {"slug": sh["slug"]}, {
@@ -76,7 +79,26 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(
             f"Belgilar: {len(signs['signs'])} ({len(groups)} guruh), "
             f"YHQ: {len(yhq['chapters'])} bob / {n_items} band, "
-            f"shpargalka: {len(sheets['sheets'])}, yangi rasm: {n_img}"))
+            f"shpargalka: {len(sheets['sheets'])}, yangi rasm: {n_img}, tushuntirish: {n_guides}"))
+
+    def load_guides(self) -> int:
+        """Bob tushuntirishlari — faqat bo'sh maydonlarga (admin tahriri saqlanadi)."""
+        path = DATA / "yhq_guides.json"
+        if not path.exists():
+            return 0
+        n = 0
+        for num, g in json.loads(path.read_text(encoding="utf-8"))["chapters"].items():
+            ch = RuleChapter.objects.filter(num=int(num)).first()
+            if ch is None:
+                continue
+            changed = [f"guide_{lang}" for lang in LANGS
+                       if g.get(f"guide_{lang}") and (self.reset or not getattr(ch, f"guide_{lang}"))]
+            for field in changed:
+                setattr(ch, field, sanitize(g[field]))
+            if changed:
+                ch.save(update_fields=changed)
+                n += 1
+        return n
 
     def attach_images(self) -> int:
         folder = DATA / "sign_images"
