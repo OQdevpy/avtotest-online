@@ -5,8 +5,9 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 
 from common.compat import CompatFieldsMixin
-from common.lang import TranslatedField
+from common.lang import DEFAULT_LANG, TranslatedField
 from .models import Answer, Blits, Lesson, Question, Section, Ticket
+from .rich import absolutize
 
 
 class AnswerSerializer(CompatFieldsMixin, serializers.ModelSerializer):
@@ -38,6 +39,7 @@ class AnswerPublicSerializer(AnswerSerializer):
 class QuestionSerializer(CompatFieldsMixin, serializers.ModelSerializer):
     text = TranslatedField("text")
     explanation = TranslatedField("explanation")
+    explanation_html = serializers.SerializerMethodField()
     image_url = serializers.SerializerMethodField()
     explanation_image_url = serializers.SerializerMethodField()
     audio_url = serializers.SerializerMethodField()
@@ -54,7 +56,7 @@ class QuestionSerializer(CompatFieldsMixin, serializers.ModelSerializer):
     class Meta:
         model = Question
         fields = (
-            "id", "lesson_id", "text", "explanation", "image", "image_url",
+            "id", "lesson_id", "text", "explanation", "explanation_html", "image", "image_url",
             "explanation_image", "explanation_image_url", "audio", "audio_url",
             "video", "video_url", "answers", "order",
         )
@@ -68,6 +70,16 @@ class QuestionSerializer(CompatFieldsMixin, serializers.ModelSerializer):
 
     def get_image_url(self, obj) -> str | None:
         return self._media_url(obj.image)
+
+    def get_explanation_html(self, obj) -> str:
+        """Formatlangan izoh (bo'sh bo'lsa ""); rasmlar to'liq manzil bilan."""
+        # Oddiy izoh qaysi tildan olingan bo'lsa (`pick` fallback'i), HTML ham o'sha tildan —
+        # matn va formatlangan variant hech qachon har xil tilda bo'lmasin.
+        lang = self.context.get("lang", DEFAULT_LANG)
+        for code in (lang, DEFAULT_LANG, "ru", "cry"):
+            if getattr(obj, f"explanation_{code}", "") or getattr(obj, f"explanation_html_{code}", ""):
+                return absolutize(getattr(obj, f"explanation_html_{code}", "") or "", self.context.get("request"))
+        return ""
 
     def get_explanation_image_url(self, obj) -> str | None:
         return self._media_url(obj.explanation_image)

@@ -17,16 +17,18 @@ def test_lesson_banner_follows_master_order():
     assert deps("0011_lesson_banner") == {("content", "0009_answer_text_uz_blank")}
 
 
-def test_question_video_is_last():
+def test_question_video_after_master_and_html_last():
     assert deps("0010_question_video") == {("content", "0013_ticketquestion_one_ticket")}
+    assert deps("0014_question_explanation_html") == {("content", "0010_question_video")}
     loader = MigrationLoader(None, ignore_no_migrations=True)
-    assert loader.graph.leaf_nodes("content") == [("content", "0010_question_video")]
+    assert loader.graph.leaf_nodes("content") == [("content", "0014_question_explanation_html")]
 
 
 def test_master_history_is_consistent():
     """Master bazasidagi holat (0010 yo'q, 0011–0013 bor) izchil hisoblanadi."""
     loader = MigrationLoader(None, ignore_no_migrations=True)
-    applied = {k for k in loader.graph.nodes if k != ("content", "0010_question_video")}
+    prava_only = {("content", "0010_question_video"), ("content", "0014_question_explanation_html")}
+    applied = {k for k in loader.graph.nodes if k not in prava_only}
     for key in applied:
         for parent in loader.graph.node_map[key].parents:
             assert parent.key in applied, (key, parent.key)

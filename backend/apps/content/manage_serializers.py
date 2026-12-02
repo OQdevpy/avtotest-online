@@ -7,6 +7,8 @@ o'zi tahrirlaydi, shuning uchun hammasi ochiq keladi va yoziladi.
 
 from rest_framework import serializers
 
+from .rich import sanitize, to_text
+
 from .models import (
     Answer,
     Blits,
@@ -45,6 +47,18 @@ class ManageQuestionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Question
         fields = "__all__"
+
+    def validate(self, attrs):
+        # Formatlangan izoh tozalanadi va oddiy matni eski maydonga yoziladi —
+        # HTML'ni ko'rsata olmaydigan ilovalar (eski mobil, desktop) matnni ko'radi.
+        for lang in ("uz", "ru", "cry"):
+            key = f"explanation_html_{lang}"
+            if key in attrs:
+                clean = sanitize(attrs[key] or "")
+                attrs[key] = clean
+                if clean or f"explanation_{lang}" not in attrs:
+                    attrs[f"explanation_{lang}"] = to_text(clean)
+        return super().validate(attrs)
 
 
 class ManageTicketQuestionSerializer(serializers.ModelSerializer):

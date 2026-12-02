@@ -41,14 +41,20 @@ def unique_name(stem: str) -> str:
     return f"{stem}_{secrets.token_hex(3)}"
 
 
-def to_webp(source, dest_stem: str) -> str:
-    """Rasmni WebP qilib `media/images/` ga yozadi va nisbiy yo'lni qaytaradi."""
+def to_webp(source, dest_stem: str, max_side: int | None = None) -> str:
+    """Rasmni WebP qilib `media/images/` ga yozadi va nisbiy yo'lni qaytaradi.
+
+    `max_side` berilsa, katta rasm shu o'lchamgacha kichraytiriladi (nisbat saqlanadi).
+    """
     target_dir = media_path(IMAGE_DIR)
     target_dir.mkdir(parents=True, exist_ok=True)
     relative = f"{IMAGE_DIR}/{dest_stem}.webp"
     try:
         with Image.open(source) as image:
-            image.convert("RGB").save(media_path(relative), "WEBP", quality=WEBP_QUALITY)
+            image = image.convert("RGB")
+            if max_side:
+                image.thumbnail((max_side, max_side))
+            image.save(media_path(relative), "WEBP", quality=WEBP_QUALITY)
     except (UnidentifiedImageError, OSError, ValueError) as exc:
         raise UnreadableImage("Faylni rasm sifatida o'qib bo'lmadi.") from exc
     return relative

@@ -80,6 +80,11 @@ class Question(TimeStampedModel):
     explanation_uz = models.TextField(blank=True)
     explanation_ru = models.TextField(blank=True)
     explanation_cry = models.TextField(blank=True)
+    # Formatlangan izoh (CKEditor): xavfsiz HTML, matn ichida rasm bo'lishi mumkin.
+    # Saqlanganda `explanation_*` ga uning oddiy matni yoziladi (eski ilovalar uchun).
+    explanation_html_uz = models.TextField(blank=True)
+    explanation_html_ru = models.TextField(blank=True)
+    explanation_html_cry = models.TextField(blank=True)
     # Legacy stores a relative path like "images/Рисунок3_2zls8vx.png".
     image = models.CharField(max_length=255, blank=True)
     # Legacy `description_image` — izoh (tushuntirish) uchun rasm.

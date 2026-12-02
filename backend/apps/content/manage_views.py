@@ -4,6 +4,7 @@ Barchasi `IsAdminRole` bilan yopilgan. O'quvchi va o'qituvchi bu yo'llarga
 kira olmaydi — kontent nazorati faqat shefda.
 """
 
+from django.conf import settings
 from django.db import transaction
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
@@ -120,6 +121,20 @@ class _MediaUploadMixin:
         question.video = relative
         question.save(update_fields=["video", "updated_at"])
         return Response({"video": relative})
+
+    # CKEditor: izoh matni ichiga qo'yiladigan rasm. Savolga bog'lanmaydi —
+    # faqat fayl saqlanadi va manzili qaytariladi (editor uni <img> qilib qo'yadi).
+    @extend_schema(request=None, responses={200: None})
+    @action(detail=True, methods=["post"], parser_classes=[MultiPartParser], url_path="rich-image")
+    def rich_image(self, request, pk=None):
+        question = self.get_object()
+        upload = self._uploaded(request)
+        try:
+            relative = to_webp(upload, unique_name(f"q{question.pk}_rich"), max_side=1280)
+        except UnreadableImage as exc:
+            raise ValidationError({"file": str(exc)}) from exc
+        path = "/" + settings.MEDIA_URL.strip("/") + "/" + relative
+        return Response({"url": request.build_absolute_uri(path), "path": path})
 
     # admin-panel'dagi "izoh rasmi" (description_image) shu maydonga to'g'ri
     # keladi. `image` bilan bir xil qoida: WebP'ga o'giriladi, eskisi o'chadi.
