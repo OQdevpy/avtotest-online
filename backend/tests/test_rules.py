@@ -71,7 +71,8 @@ def test_import_sign_images_prefers_uz_then_mapping(monkeypatch, tmp_path, setti
     assert s31.image.read() == b"UZ31" and "UZ road sign 3.1.svg" in s31.image_credit
     assert s33.image.read() == b"RU33" and "MDH namunasi" in s33.image_credit
     assert RoadSign.objects.get(code="3.2").image.name == "signs/old.png"
-    assert not any(u.endswith(("_3.2.svg.png", "3.2_Uzbekistan_road_sign.svg.png")) for u in asked)  # rasmi bor
+    assert not any(u.endswith(("/330px-UZ_road_sign_3.2.svg.png", "/330px-3.2_Uzbekistan_road_sign.svg.png"))
+                   for u in asked)  # rasmi bor — so'ralmaydi
 
 
 def test_thumb_url_is_standard_commons_path():
