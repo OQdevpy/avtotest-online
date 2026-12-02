@@ -56,18 +56,19 @@ def test_import_sign_images_uses_uz_files_and_keeps_existing(monkeypatch, tmp_pa
 
     settings.MEDIA_ROOT = str(tmp_path)
     RoadSign.objects.filter(code="3.2").update(image="signs/old.png")
-    calls = []
+    downloads = []
 
-    def fake_get(url, **kw):
-        calls.append(url)
-        if "api.php" in url:
-            return _json.dumps({"query": {"pages": [
-                {"title": "File:UZ road sign 3.1.svg", "imageinfo": [{
-                    "url": "https://upload.example/3.1.svg",
-                    "extmetadata": {"Artist": {"value": "<a>Ali</a>"}, "LicenseShortName": {"value": "CC BY-SA 4.0"}}}]},
-                {"title": "File:UZ road sign 3.2.svg", "imageinfo": [{"url": "https://upload.example/3.2.svg", "extmetadata": {}}]},
-                {"title": "File:Nope.svg", "missing": True},
-            ]}}).encode()
+    def fake_get(url, data=None, **kw):
+        if data and data.get("list") == "categorymembers":
+            files = ["File:UZ road sign 3.1.svg", "File:UZ road sign 3.2.svg", "File:Uzbekistan road sign 3.1.png",
+                     "File:UZ road sign 9.99.svg", "File:Historic UZ road sign 1.1.svg"]
+            return _json.dumps({"query": {"categorymembers": [{"title": t} for t in files]}}).encode()
+        if data and data.get("prop") == "imageinfo":
+            assert "File:UZ road sign 3.2.svg" not in data["titles"]  # rasmi bor — so'ralmaydi
+            return _json.dumps({"query": {"pages": [{"title": "File:UZ road sign 3.1.svg", "imageinfo": [{
+                "url": "https://upload.example/3.1.svg",
+                "extmetadata": {"Artist": {"value": "<a>Ali</a>"}, "LicenseShortName": {"value": "CC BY-SA 4.0"}}}]}]}}).encode()
+        downloads.append(url)
         return b"<svg/>"
 
     monkeypatch.setattr(cmd, "http_get", fake_get)
@@ -76,4 +77,13 @@ def test_import_sign_images_uses_uz_files_and_keeps_existing(monkeypatch, tmp_pa
     s31 = RoadSign.objects.get(code="3.1")
     assert s31.image.name.startswith("signs/3.1") and s31.image_credit == "Wikimedia Commons · Ali · CC BY-SA 4.0"
     assert RoadSign.objects.get(code="3.2").image.name == "signs/old.png"  # admin rasmi saqlandi
-    assert "https://upload.example/3.2.svg" not in calls
+    assert downloads == ["https://upload.example/3.1.svg"]  # SVG PNG'dan afzal
+
+
+def test_pick_files_matches_codes_exactly():
+    from apps.rules.management.commands.import_sign_images import pick_files
+
+    files = {"File:UZ road sign 1.11.1.svg", "File:UZ road sign 1.1.svg", "File:7.1.1 Uzbekistan road sign.svg"}
+    got = pick_files(files, {"1.1", "1.11.1", "7.1.1", "1.11"})
+    assert got == {"1.1": "File:UZ road sign 1.1.svg", "1.11.1": "File:UZ road sign 1.11.1.svg",
+                   "7.1.1": "File:7.1.1 Uzbekistan road sign.svg"}
