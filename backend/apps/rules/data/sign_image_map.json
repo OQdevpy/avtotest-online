@@ -1,0 +1,1120 @@
+{
+ "note": "Kod -> Wikimedia Commons fayli (MDH/GOST namunasi). Ruscha nom bo'yicha solishtirilgan (score >= 0.8). Manba: ru.wikipedia 'Дорожные знаки СССР' va 'Сравнение дорожных знаков постсоветских стран'.",
+ "signs": {
+  "1.1": {
+   "file": "RU road sign 1.1.svg",
+   "match": "Железнодорожный переезд со шлагбаумом",
+   "score": 1.0
+  },
+  "1.2": {
+   "file": "RU road sign 1.2.svg",
+   "match": "Железнодорожный переезд без шлагбаума",
+   "score": 1.0
+  },
+  "1.3.1": {
+   "file": "RU road sign 1.3.1.svg",
+   "match": "Однопутная железная дорога",
+   "score": 1.0
+  },
+  "1.3.2": {
+   "file": "RU road sign 1.3.2.svg",
+   "match": "Многопутная железная дорога",
+   "score": 1.0
+  },
+  "1.4.1": {
+   "file": "RU road sign 1.4.1.svg",
+   "match": "Приближение к железнодорожному переезду",
+   "score": 1.0
+  },
+  "1.4.2": {
+   "file": "RU road sign 1.4.2.svg",
+   "match": "Приближение к железнодорожному переезду",
+   "score": 1.0
+  },
+  "1.4.3": {
+   "file": "RU road sign 1.4.3.svg",
+   "match": "Приближение к железнодорожному переезду",
+   "score": 1.0
+  },
+  "1.4.4": {
+   "file": "RU road sign 1.4.4.svg",
+   "match": "Приближение к железнодорожному переезду",
+   "score": 1.0
+  },
+  "1.4.5": {
+   "file": "RU road sign 1.4.5.svg",
+   "match": "Приближение к железнодорожному переезду",
+   "score": 1.0
+  },
+  "1.4.6": {
+   "file": "RU road sign 1.4.6.svg",
+   "match": "Приближение к железнодорожному переезду",
+   "score": 1.0
+  },
+  "1.5": {
+   "file": "RU road sign 1.5.svg",
+   "match": "Пересечение с трамвайной линией",
+   "score": 1.0
+  },
+  "1.6": {
+   "file": "RU road sign 1.6.svg",
+   "match": "Пересечение равнозначных дорог",
+   "score": 1.0
+  },
+  "1.7": {
+   "file": "RU road sign 1.7.svg",
+   "match": "Пересечение с круговым движением",
+   "score": 1.0
+  },
+  "1.8": {
+   "file": "RU road sign 1.8.svg",
+   "match": "Светофорное регулирование",
+   "score": 1.0
+  },
+  "1.9": {
+   "file": "RU road sign 1.9.svg",
+   "match": "Разводной мост",
+   "score": 1.0
+  },
+  "1.10": {
+   "file": "RU road sign 1.10.svg",
+   "match": "Выезд на набережную",
+   "score": 1.0
+  },
+  "1.11.1": {
+   "file": "RU road sign 1.11.1.svg",
+   "match": "Опасный поворот",
+   "score": 1.0
+  },
+  "1.11.2": {
+   "file": "RU road sign 1.11.2.svg",
+   "match": "Опасный поворот",
+   "score": 1.0
+  },
+  "1.12.1": {
+   "file": "RU road sign 1.12.1.svg",
+   "match": "Опасные повороты",
+   "score": 1.0
+  },
+  "1.12.2": {
+   "file": "RU road sign 1.12.2.svg",
+   "match": "Опасные повороты",
+   "score": 1.0
+  },
+  "1.13": {
+   "file": "RU road sign 1.13.svg",
+   "match": "Крутой спуск",
+   "score": 1.0
+  },
+  "1.14": {
+   "file": "RU road sign 1.14.svg",
+   "match": "Крутой подъем",
+   "score": 1.0
+  },
+  "1.15": {
+   "file": "RU road sign 1.15.svg",
+   "match": "Скользкая дорога",
+   "score": 1.0
+  },
+  "1.16": {
+   "file": "RU road sign 1.16.svg",
+   "match": "Неровная дорога",
+   "score": 1.0
+  },
+  "1.17": {
+   "file": "RU road sign 1.18.svg",
+   "match": "Выброс гравия",
+   "score": 1.0
+  },
+  "1.18.1": {
+   "file": "RU road sign 1.20.1.svg",
+   "match": "Сужение дороги",
+   "score": 1.0
+  },
+  "1.18.2": {
+   "file": "RU road sign 1.20.2.svg",
+   "match": "Сужение дороги",
+   "score": 1.0
+  },
+  "1.18.3": {
+   "file": "RU road sign 1.20.3.svg",
+   "match": "Сужение дороги",
+   "score": 1.0
+  },
+  "1.19": {
+   "file": "RU road sign 1.21.svg",
+   "match": "Двустороннее движение",
+   "score": 1.0
+  },
+  "1.20": {
+   "file": "RU road sign 1.22.svg",
+   "match": "Пешеходный переход",
+   "score": 1.0
+  },
+  "1.21": {
+   "file": "RU road sign 1.23.svg",
+   "match": "Дети",
+   "score": 1.0
+  },
+  "1.22": {
+   "file": "RU road sign 1.24.svg",
+   "match": "Пересечение с велосипедной дорожкой",
+   "score": 1.0
+  },
+  "1.23": {
+   "file": "SU road sign 1.23.svg",
+   "match": "Дорожные работы",
+   "score": 1.0
+  },
+  "1.24": {
+   "file": "RU road sign 1.26.svg",
+   "match": "Перегон скота",
+   "score": 1.0
+  },
+  "1.25.1": {
+   "file": "RU road sign 1.27.svg",
+   "match": "Дикие животные",
+   "score": 0.98
+  },
+  "1.26": {
+   "file": "RU road sign 1.28.svg",
+   "match": "Падение камней",
+   "score": 1.0
+  },
+  "1.27": {
+   "file": "RU road sign 1.29.svg",
+   "match": "Боковой ветер",
+   "score": 1.0
+  },
+  "1.28": {
+   "file": "RU road sign 1.30.svg",
+   "match": "Низколетящие самолеты",
+   "score": 1.0
+  },
+  "1.29": {
+   "file": "RU road sign 1.31.svg",
+   "match": "Тоннель",
+   "score": 1.0
+  },
+  "1.30": {
+   "file": "RU road sign 1.33.svg",
+   "match": "Прочие опасности",
+   "score": 1.0
+  },
+  "1.31": {
+   "file": "RU road sign 1.17.svg",
+   "match": "Искусственная неровность",
+   "score": 0.85
+  },
+  "1.31.1": {
+   "file": "RU road sign 1.34.1 A.svg",
+   "match": "Направление поворота",
+   "score": 1.0
+  },
+  "1.31.2": {
+   "file": "RU road sign 1.34.2 A.svg",
+   "match": "Направление поворота",
+   "score": 1.0
+  },
+  "1.31.3": {
+   "file": "RU road sign 1.34.3 A.svg",
+   "match": "Направление поворота",
+   "score": 1.0
+  },
+  "1.32": {
+   "file": "RU road sign 1.32.svg",
+   "match": "Затор",
+   "score": 0.98
+  },
+  "2.1": {
+   "file": "RU road sign 2.1.svg",
+   "match": "Главная дорога",
+   "score": 1.0
+  },
+  "2.2": {
+   "file": "RU road sign 2.2.svg",
+   "match": "Конец главной дороги",
+   "score": 1.0
+  },
+  "2.3.1": {
+   "file": "RU road sign 2.3.1.svg",
+   "match": "Пересечение со второстепенной дорогой",
+   "score": 0.99
+  },
+  "2.3.2": {
+   "file": "RU road sign 2.3.2.svg",
+   "match": "Примыкание второстепенной дороги",
+   "score": 1.0
+  },
+  "2.3.3": {
+   "file": "RU road sign 2.3.3.svg",
+   "match": "Примыкание второстепенной дороги",
+   "score": 1.0
+  },
+  "2.4": {
+   "file": "RU road sign 2.4.svg",
+   "match": "Уступите дорогу",
+   "score": 1.0
+  },
+  "2.5": {
+   "file": "RU road sign 2.5.svg",
+   "match": "Движение без остановки запрещено",
+   "score": 1.0
+  },
+  "2.6": {
+   "file": "RU road sign 2.6.svg",
+   "match": "Преимущество встречного движения",
+   "score": 1.0
+  },
+  "2.7": {
+   "file": "RU road sign 2.7.svg",
+   "match": "Преимущество перед встречным движением",
+   "score": 1.0
+  },
+  "3.1": {
+   "file": "RU road sign 3.1.svg",
+   "match": "Въезд запрещен",
+   "score": 1.0
+  },
+  "3.2": {
+   "file": "RU road sign 3.2.svg",
+   "match": "Движение запрещено",
+   "score": 1.0
+  },
+  "3.3": {
+   "file": "RU road sign 3.3.svg",
+   "match": "Движение механических транспортных средств запрещено",
+   "score": 1.0
+  },
+  "3.4": {
+   "file": "RU road sign 3.4.svg",
+   "match": "Движение грузовых автомобилей запрещено",
+   "score": 1.0
+  },
+  "3.6": {
+   "file": "RU road sign 3.6.svg",
+   "match": "Движение тракторов запрещено",
+   "score": 1.0
+  },
+  "3.7": {
+   "file": "SU road sign 3.7.svg",
+   "match": "Движение с прицепом запрещено",
+   "score": 1.0
+  },
+  "3.8": {
+   "file": "RU road sign 3.8.svg",
+   "match": "Движение гужевых повозок запрещено",
+   "score": 1.0
+  },
+  "3.9": {
+   "file": "RU road sign 3.9.svg",
+   "match": "Движение на велосипедах запрещено",
+   "score": 1.0
+  },
+  "3.10": {
+   "file": "RU road sign 3.10.svg",
+   "match": "Движение пешеходов запрещено",
+   "score": 1.0
+  },
+  "3.11": {
+   "file": "RU road sign 3.11.svg",
+   "match": "Ограничение массы",
+   "score": 1.0
+  },
+  "3.12": {
+   "file": "SU road sign 3.12.svg",
+   "match": "Ограничение нагрузки на ось",
+   "score": 1.0
+  },
+  "3.13": {
+   "file": "SU road sign 3.13.svg",
+   "match": "Ограничение высоты",
+   "score": 1.0
+  },
+  "3.14": {
+   "file": "RU road sign 3.14.svg",
+   "match": "Ограничение ширины",
+   "score": 1.0
+  },
+  "3.15": {
+   "file": "RU road sign 3.15.svg",
+   "match": "Ограничение длины",
+   "score": 1.0
+  },
+  "3.16": {
+   "file": "RU road sign 3.16.svg",
+   "match": "Ограничение минимальной дистанции",
+   "score": 1.0
+  },
+  "3.17.1": {
+   "file": "SU road sign 3.17.1.svg",
+   "match": "Таможня",
+   "score": 1.0
+  },
+  "3.17.2": {
+   "file": "RU road sign 3.17.2.svg",
+   "match": "Опасность",
+   "score": 1.0
+  },
+  "3.17.3": {
+   "file": "3.17.3 Turkmenistan road sign.svg",
+   "match": "Контроль",
+   "score": 0.98
+  },
+  "3.18.1": {
+   "file": "RU road sign 3.18.1.svg",
+   "match": "Поворот направо запрещен",
+   "score": 1.0
+  },
+  "3.18.2": {
+   "file": "RU road sign 3.18.2.svg",
+   "match": "Поворот налево запрещен",
+   "score": 1.0
+  },
+  "3.19": {
+   "file": "RU road sign 3.19.svg",
+   "match": "Разворот запрещен",
+   "score": 1.0
+  },
+  "3.20": {
+   "file": "RU road sign 3.20.svg",
+   "match": "Обгон запрещен",
+   "score": 1.0
+  },
+  "3.21": {
+   "file": "RU road sign 3.21.svg",
+   "match": "Конец зоны запрещения обгона",
+   "score": 1.0
+  },
+  "3.22": {
+   "file": "RU road sign 3.22.svg",
+   "match": "Обгон грузовым автомобилям запрещен",
+   "score": 1.0
+  },
+  "3.23": {
+   "file": "RU road sign 3.23.svg",
+   "match": "Конец зоны запрещения обгона грузовым автомобилям",
+   "score": 1.0
+  },
+  "3.24": {
+   "file": "RU road sign 3.24-50.svg",
+   "match": "Ограничение максимальной скорости",
+   "score": 1.0
+  },
+  "3.25": {
+   "file": "RU road sign 3.25-50.svg",
+   "match": "Конец зоны ограничения максимальной скорости",
+   "score": 1.0
+  },
+  "3.26": {
+   "file": "RU road sign 3.26.svg",
+   "match": "Подача звукового сигнала запрещена",
+   "score": 1.0
+  },
+  "3.27": {
+   "file": "RU road sign 3.27.svg",
+   "match": "Остановка запрещена",
+   "score": 1.0
+  },
+  "3.28": {
+   "file": "RU road sign 3.28.svg",
+   "match": "Стоянка запрещена",
+   "score": 1.0
+  },
+  "3.29": {
+   "file": "RU road sign 3.29.svg",
+   "match": "Стоянка запрещена по нечетным числам месяца",
+   "score": 1.0
+  },
+  "3.30": {
+   "file": "RU road sign 3.30.svg",
+   "match": "Стоянка запрещена по четным числам месяца",
+   "score": 1.0
+  },
+  "3.31": {
+   "file": "RU road sign 3.31.svg",
+   "match": "Конец зоны всех ограничений",
+   "score": 1.0
+  },
+  "3.32": {
+   "file": "RU road sign 3.32.svg",
+   "match": "Движение транспортных средств с опасными грузами запрещено",
+   "score": 0.98
+  },
+  "3.33": {
+   "file": "RU road sign 3.33.svg",
+   "match": "Движение транспортных средств с взрывчатыми и легковоспламеняющимися грузами запрещено",
+   "score": 0.98
+  },
+  "4.1.1": {
+   "file": "RU road sign 4.1.1.svg",
+   "match": "Движение прямо",
+   "score": 1.0
+  },
+  "4.1.2": {
+   "file": "SU road sign 4.1.2.svg",
+   "match": "Движение направо",
+   "score": 1.0
+  },
+  "4.1.3": {
+   "file": "SU road sign 4.1.3.svg",
+   "match": "Движение налево",
+   "score": 1.0
+  },
+  "4.1.4": {
+   "file": "RU road sign 4.1.4.svg",
+   "match": "Движение прямо или направо",
+   "score": 1.0
+  },
+  "4.1.5": {
+   "file": "RU road sign 4.1.5.svg",
+   "match": "Движение прямо или налево",
+   "score": 1.0
+  },
+  "4.1.6": {
+   "file": "RU road sign 4.1.6.svg",
+   "match": "Движение направо или налево",
+   "score": 1.0
+  },
+  "4.2.1": {
+   "file": "RU road sign 4.2.1.svg",
+   "match": "Объезд препятствия справа",
+   "score": 0.9
+  },
+  "4.2.2": {
+   "file": "RU road sign 4.2.1.svg",
+   "match": "Объезд препятствия справа",
+   "score": 0.98
+  },
+  "4.2.3": {
+   "file": "RU road sign 4.2.3.svg",
+   "match": "Объезд препятствия справа или слева",
+   "score": 1.0
+  },
+  "4.3": {
+   "file": "RU road sign 4.3.svg",
+   "match": "Круговое движение",
+   "score": 1.0
+  },
+  "4.4": {
+   "file": "SU road sign 4.4.svg",
+   "match": "Движение легковых автомобилей",
+   "score": 1.0
+  },
+  "4.5": {
+   "file": "RU road sign 4.4.1.svg",
+   "match": "Велосипедная дорожка",
+   "score": 1.0
+  },
+  "4.6": {
+   "file": "RU road sign 4.5.1.svg",
+   "match": "Пешеходная дорожка",
+   "score": 1.0
+  },
+  "4.7": {
+   "file": "RU road sign 4.6-50.svg",
+   "match": "Ограничение минимальной скорости",
+   "score": 1.0
+  },
+  "4.8": {
+   "file": "RU road sign 4.7-50.svg",
+   "match": "Конец зоны ограничения минимальной скорости",
+   "score": 1.0
+  },
+  "5.1": {
+   "file": "RU road sign 5.1.svg",
+   "match": "Автомагистраль",
+   "score": 1.0
+  },
+  "5.2": {
+   "file": "RU road sign 5.2.svg",
+   "match": "Конец автомагистрали",
+   "score": 1.0
+  },
+  "5.3": {
+   "file": "RU road sign 5.3.svg",
+   "match": "Дорога для автомобилей",
+   "score": 1.0
+  },
+  "5.4": {
+   "file": "RU road sign 5.4.svg",
+   "match": "Конец дороги для автомобилей",
+   "score": 1.0
+  },
+  "5.5": {
+   "file": "RU road sign 5.5.svg",
+   "match": "Дорога с односторонним движением",
+   "score": 1.0
+  },
+  "5.6": {
+   "file": "RU road sign 5.6.svg",
+   "match": "Конец дороги с односторонним движением",
+   "score": 0.98
+  },
+  "5.7.1": {
+   "file": "RU road sign 5.7.1.svg",
+   "match": "Выезд на дорогу с односторонним движением",
+   "score": 1.0
+  },
+  "5.7.2": {
+   "file": "RU road sign 5.7.2.svg",
+   "match": "Выезд на дорогу с односторонним движением",
+   "score": 1.0
+  },
+  "5.8.1": {
+   "file": "RU road sign 5.15.1.svg",
+   "match": "Направления движения по полосам",
+   "score": 1.0
+  },
+  "5.8.2": {
+   "file": "RU road sign 5.15.2 E.svg",
+   "match": "Направления движения по полосе",
+   "score": 1.0
+  },
+  "5.8.3": {
+   "file": "RU road sign 5.15.3 B.svg",
+   "match": "Начало полосы",
+   "score": 1.0
+  },
+  "5.8.4": {
+   "file": "RU road sign 5.15.4 A.svg",
+   "match": "Начало полосы",
+   "score": 1.0
+  },
+  "5.8.5": {
+   "file": "RU road sign 5.15.5.svg",
+   "match": "Конец полосы",
+   "score": 1.0
+  },
+  "5.8.6": {
+   "file": "RU road sign 5.15.6.svg",
+   "match": "Конец полосы",
+   "score": 1.0
+  },
+  "5.9": {
+   "file": "RU road sign 5.14.1.svg",
+   "match": "Полоса для маршрутных транспортных средств",
+   "score": 1.0
+  },
+  "5.10.1": {
+   "file": "RU road sign 5.11.1.svg",
+   "match": "Дорога с полосой для маршрутных транспортных средств",
+   "score": 1.0
+  },
+  "5.10.2": {
+   "file": "RU road sign 5.13.1.svg",
+   "match": "Выезд на дорогу с полосой для маршрутных транспортных средств",
+   "score": 1.0
+  },
+  "5.10.3": {
+   "file": "RU road sign 5.13.2.svg",
+   "match": "Выезд на дорогу с полосой для маршрутных транспортных средств",
+   "score": 1.0
+  },
+  "5.10.4": {
+   "file": "RU road sign 5.12.1.svg",
+   "match": "Конец дороги с полосой для маршрутных транспортных средств",
+   "score": 1.0
+  },
+  "5.11.1": {
+   "file": "RU road sign 6.3.1.svg",
+   "match": "Место для разворота",
+   "score": 1.0
+  },
+  "5.11.2": {
+   "file": "RU road sign 6.3.2.svg",
+   "match": "Зона для разворота",
+   "score": 1.0
+  },
+  "5.12": {
+   "file": "RU road sign 5.16.svg",
+   "match": "Место остановки автобуса и (или) троллейбуса",
+   "score": 1.0
+  },
+  "5.13": {
+   "file": "RU road sign 5.17.svg",
+   "match": "Место остановки трамвая",
+   "score": 1.0
+  },
+  "5.14": {
+   "file": "RU road sign 5.18.svg",
+   "match": "Место стоянки легковых такси",
+   "score": 0.86
+  },
+  "5.15": {
+   "file": "RU road sign 6.4 A.svg",
+   "match": "Место стоянки",
+   "score": 1.0
+  },
+  "5.16.1": {
+   "file": "RU road sign 5.19.2.svg",
+   "match": "Пешеходный переход",
+   "score": 1.0
+  },
+  "5.16.2": {
+   "file": "RU road sign 5.19.1.svg",
+   "match": "Пешеходный переход",
+   "score": 1.0
+  },
+  "5.17.1": {
+   "file": "SU road sign 5.17.1.svg",
+   "match": "Подземный пешеходный переход",
+   "score": 1.0
+  },
+  "5.17.2": {
+   "file": "RU road sign 6.6.svg",
+   "match": "Подземный пешеходный переход",
+   "score": 1.0
+  },
+  "5.17.3": {
+   "file": "SU road sign 5.17.3.svg",
+   "match": "Надземный пешеходный переход ",
+   "score": 0.98
+  },
+  "5.17.4": {
+   "file": "RU road sign 6.7.svg",
+   "match": "Надземный пешеходный переход",
+   "score": 0.98
+  },
+  "5.18": {
+   "file": "RU road sign 6.2-50.svg",
+   "match": "Рекомендуемая скорость",
+   "score": 1.0
+  },
+  "5.19.1": {
+   "file": "RU road sign 6.8.1.svg",
+   "match": "Тупик",
+   "score": 1.0
+  },
+  "5.19.2": {
+   "file": "RU road sign 6.8.2.svg",
+   "match": "Тупик",
+   "score": 1.0
+  },
+  "5.19.3": {
+   "file": "RU road sign 6.8.3.svg",
+   "match": "Тупик",
+   "score": 1.0
+  },
+  "5.19.4": {
+   "file": "RU road sign 6.8.1.svg",
+   "match": "Тупик",
+   "score": 0.98
+  },
+  "5.20.1": {
+   "file": "RU road sign 6.9.1 E.svg",
+   "match": "Предварительный указатель направлений",
+   "score": 1.0
+  },
+  "5.20.2": {
+   "file": "RU road sign 6.9.2 B.svg",
+   "match": "Предварительный указатель направления",
+   "score": 0.97
+  },
+  "5.20.3": {
+   "file": "SU road sign 5.20.3.svg",
+   "match": "Схема движения",
+   "score": 1.0
+  },
+  "5.21.1": {
+   "file": "RU road sign 6.10.2 B.svg",
+   "match": "Указатель направления",
+   "score": 1.0
+  },
+  "5.21.2": {
+   "file": "SU road sign 5.21.2 A.svg",
+   "match": "Указатель направлений",
+   "score": 1.0
+  },
+  "5.22": {
+   "file": "RU road sign 5.23.1.svg",
+   "match": "Начало населенного пункта",
+   "score": 1.0
+  },
+  "5.23": {
+   "file": "RU road sign 5.24.1.svg",
+   "match": "Конец населенного пункта",
+   "score": 1.0
+  },
+  "5.24": {
+   "file": "RU road sign 5.25.svg",
+   "match": "Начало населенного пункта",
+   "score": 1.0
+  },
+  "5.25": {
+   "file": "RU road sign 5.26.svg",
+   "match": "Конец населенного пункта",
+   "score": 1.0
+  },
+  "5.26": {
+   "file": "RU road sign 6.11 B.svg",
+   "match": "Наименование объекта",
+   "score": 1.0
+  },
+  "5.27": {
+   "file": "RU road sign 6.12 A.svg",
+   "match": "Указатель расстояний",
+   "score": 1.0
+  },
+  "5.28": {
+   "file": "SU road sign 5.28.svg",
+   "match": "Километровый знак",
+   "score": 1.0
+  },
+  "5.30.1": {
+   "file": "RU road sign 6.15.1.svg",
+   "match": "Направление движения для грузовых автомобилей",
+   "score": 1.0
+  },
+  "5.30.2": {
+   "file": "RU road sign 6.15.3.svg",
+   "match": "Направление движения для грузовых автомобилей",
+   "score": 1.0
+  },
+  "5.30.3": {
+   "file": "RU road sign 6.15.1.svg",
+   "match": "scope=\"col\" rowspan=\"3\" | Направление движения для грузовых автомобилей",
+   "score": 0.8
+  },
+  "5.31": {
+   "file": "RU road sign 6.17.svg",
+   "match": "Схема объезда",
+   "score": 1.0
+  },
+  "5.32.1": {
+   "file": "RU road sign 6.18.1.svg",
+   "match": "Направление объезда",
+   "score": 1.0
+  },
+  "5.32.2": {
+   "file": "RU road sign 6.18.2.svg",
+   "match": "Направление объезда",
+   "score": 1.0
+  },
+  "5.32.3": {
+   "file": "RU road sign 6.18.3.svg",
+   "match": "Направление объезда",
+   "score": 1.0
+  },
+  "5.33": {
+   "file": "RU road sign 6.16.svg",
+   "match": "Стоп-линия",
+   "score": 1.0
+  },
+  "5.34.1": {
+   "file": "RU road sign 6.19.1.svg",
+   "match": "Предварительный указатель перестроения на другую проезжую часть",
+   "score": 1.0
+  },
+  "5.34.2": {
+   "file": "RU road sign 6.19.2.svg",
+   "match": "Предварительный указатель перестроения на другую проезжую часть",
+   "score": 1.0
+  },
+  "5.35": {
+   "file": "RU road sign 5.8.svg",
+   "match": "Реверсивное движение",
+   "score": 1.0
+  },
+  "5.36": {
+   "file": "RU road sign 5.9.svg",
+   "match": "Конец реверсивного движения",
+   "score": 1.0
+  },
+  "5.37": {
+   "file": "RU road sign 5.10.svg",
+   "match": "Выезд на дорогу с реверсивным движением",
+   "score": 1.0
+  },
+  "5.38": {
+   "file": "RU road sign 5.21.svg",
+   "match": "Жилая зона",
+   "score": 0.98
+  },
+  "5.39": {
+   "file": "RU road sign 5.22.svg",
+   "match": "Конец жилой зоны",
+   "score": 0.98
+  },
+  "6.1": {
+   "file": "RU road sign 7.1.svg",
+   "match": "Пункт первой медицинской помощи",
+   "score": 0.87
+  },
+  "6.2": {
+   "file": "RU road sign 7.2.svg",
+   "match": "Больница",
+   "score": 1.0
+  },
+  "6.4": {
+   "file": "RU road sign 7.4.svg",
+   "match": "Техническое обслуживание автомобилей",
+   "score": 1.0
+  },
+  "6.5": {
+   "file": "RU road sign 7.5.svg",
+   "match": "Мойка автомобилей",
+   "score": 1.0
+  },
+  "6.6": {
+   "file": "RU road sign 7.6.svg",
+   "match": "Телефон",
+   "score": 1.0
+  },
+  "6.7": {
+   "file": "RU road sign 7.7.svg",
+   "match": "Пункт питания",
+   "score": 1.0
+  },
+  "6.8": {
+   "file": "RU road sign 7.8.svg",
+   "match": "Питьевая вода",
+   "score": 1.0
+  },
+  "6.9": {
+   "file": "RU road sign 7.9.svg",
+   "match": "Гостиница или мотель",
+   "score": 1.0
+  },
+  "6.10": {
+   "file": "RU road sign 7.10.svg",
+   "match": "Кемпинг",
+   "score": 1.0
+  },
+  "6.11": {
+   "file": "RU road sign 7.11.svg",
+   "match": "Место отдыха",
+   "score": 1.0
+  },
+  "7.1.1": {
+   "file": "RU road sign 8.1.1.svg",
+   "match": "Расстояние до объекта",
+   "score": 1.0
+  },
+  "7.1.2": {
+   "file": "RU road sign 8.1.2.svg",
+   "match": "Расстояние до объекта",
+   "score": 1.0
+  },
+  "7.2.1": {
+   "file": "RU road sign 8.2.1.svg",
+   "match": "Зона действия",
+   "score": 1.0
+  },
+  "7.2.2": {
+   "file": "RU road sign 8.2.2.svg",
+   "match": "Зона действия",
+   "score": 1.0
+  },
+  "7.2.3": {
+   "file": "RU road sign 8.2.3.svg",
+   "match": "Зона действия",
+   "score": 1.0
+  },
+  "7.2.4": {
+   "file": "RU road sign 8.2.4.svg",
+   "match": "Зона действия",
+   "score": 1.0
+  },
+  "7.2.5": {
+   "file": "RU road sign 8.2.5.svg",
+   "match": "Зона действия",
+   "score": 1.0
+  },
+  "7.2.6": {
+   "file": "RU road sign 8.2.6.svg",
+   "match": "Зона действия",
+   "score": 1.0
+  },
+  "7.3.1": {
+   "file": "RU road sign 8.3.1.svg",
+   "match": "Направления действия",
+   "score": 0.95
+  },
+  "7.3.2": {
+   "file": "RU road sign 8.3.2.svg",
+   "match": "Направления действия",
+   "score": 0.95
+  },
+  "7.3.3": {
+   "file": "RU road sign 8.3.3.svg",
+   "match": "Направления действия",
+   "score": 0.95
+  },
+  "7.4.1": {
+   "file": "RU road sign 8.4.1.svg",
+   "match": "Вид транспортного средства",
+   "score": 1.0
+  },
+  "7.4.2": {
+   "file": "SU road sign 7.4.2.svg",
+   "match": "Вид транспортного средства",
+   "score": 1.0
+  },
+  "7.4.3": {
+   "file": "RU road sign 8.4.3.2.svg",
+   "match": "Вид транспортного средства",
+   "score": 1.0
+  },
+  "7.4.4": {
+   "file": "RU road sign 8.4.4.svg",
+   "match": "Вид транспортного средства",
+   "score": 1.0
+  },
+  "7.4.5": {
+   "file": "RU road sign 8.4.5.svg",
+   "match": "Вид транспортного средства",
+   "score": 1.0
+  },
+  "7.4.6": {
+   "file": "RU road sign 8.4.6.svg",
+   "match": "Вид транспортного средства",
+   "score": 1.0
+  },
+  "7.4.7": {
+   "file": "RU road sign 8.4.7.svg",
+   "match": "Вид транспортного средства",
+   "score": 1.0
+  },
+  "7.5.1": {
+   "file": "RU road sign 8.5.1.svg",
+   "match": "Субботние, воскресные и праздничные дни",
+   "score": 1.0
+  },
+  "7.5.2": {
+   "file": "RU road sign 8.5.2.svg",
+   "match": "Рабочие дни",
+   "score": 1.0
+  },
+  "7.5.3": {
+   "file": "RU road sign 8.5.3.svg",
+   "match": "Дни недели",
+   "score": 1.0
+  },
+  "7.5.4": {
+   "file": "RU road sign 8.5.4.svg",
+   "match": "Время действия",
+   "score": 1.0
+  },
+  "7.5.5": {
+   "file": "RU road sign 8.5.5.svg",
+   "match": "Время действия",
+   "score": 1.0
+  },
+  "7.5.6": {
+   "file": "RU road sign 8.5.6.svg",
+   "match": "Время действия",
+   "score": 1.0
+  },
+  "7.5.7": {
+   "file": "RU road sign 8.5.7.svg",
+   "match": "Время действия",
+   "score": 1.0
+  },
+  "7.6.1": {
+   "file": "RU road sign 8.6.1.svg",
+   "match": "Способ постановки транспортного средства на стоянку",
+   "score": 1.0
+  },
+  "7.6.2": {
+   "file": "RU road sign 8.6.2.svg",
+   "match": "Способ постановки транспортного средства на стоянку",
+   "score": 1.0
+  },
+  "7.6.3": {
+   "file": "RU road sign 8.6.3.svg",
+   "match": "Способ постановки транспортного средства на стоянку",
+   "score": 1.0
+  },
+  "7.6.4": {
+   "file": "RU road sign 8.6.4.svg",
+   "match": "Способ постановки транспортного средства на стоянку",
+   "score": 1.0
+  },
+  "7.6.5": {
+   "file": "RU road sign 8.6.5.svg",
+   "match": "Способ постановки транспортного средства на стоянку",
+   "score": 1.0
+  },
+  "7.6.6": {
+   "file": "RU road sign 8.6.6.svg",
+   "match": "Способ постановки транспортного средства на стоянку",
+   "score": 1.0
+  },
+  "7.6.7": {
+   "file": "RU road sign 8.6.7.svg",
+   "match": "Способ постановки транспортного средства на стоянку",
+   "score": 1.0
+  },
+  "7.6.8": {
+   "file": "RU road sign 8.6.8.svg",
+   "match": "Способ постановки транспортного средства на стоянку",
+   "score": 1.0
+  },
+  "7.6.9": {
+   "file": "RU road sign 8.6.9.svg",
+   "match": "Способ постановки транспортного средства на стоянку",
+   "score": 1.0
+  },
+  "7.7": {
+   "file": "RU road sign 8.7.svg",
+   "match": "Стоянка с неработающим двигателем",
+   "score": 1.0
+  },
+  "7.8": {
+   "file": "RU road sign 8.8.svg",
+   "match": "Платные услуги",
+   "score": 1.0
+  },
+  "7.9": {
+   "file": "RU road sign 8.9.1.svg",
+   "match": "Ограничение продолжительности стоянки",
+   "score": 1.0
+  },
+  "7.10": {
+   "file": "RU road sign 8.10.svg",
+   "match": "Место для осмотра автомобилей",
+   "score": 1.0
+  },
+  "7.12": {
+   "file": "RU road sign 8.12.svg",
+   "match": "Опасная обочина",
+   "score": 1.0
+  },
+  "7.13": {
+   "file": "RU road sign 8.13.svg",
+   "match": "Направление главной дороги",
+   "score": 1.0
+  },
+  "7.14": {
+   "file": "RU road sign 8.14.svg",
+   "match": "Полоса движения",
+   "score": 1.0
+  },
+  "7.15": {
+   "file": "RU road sign 8.15.svg",
+   "match": "Слепые пешеходы",
+   "score": 1.0
+  },
+  "7.16": {
+   "file": "RU road sign 8.16.svg",
+   "match": "Влажное покрытие",
+   "score": 1.0
+  },
+  "7.17": {
+   "file": "RU road sign 8.17.svg",
+   "match": "Инвалиды",
+   "score": 1.0
+  },
+  "7.18": {
+   "file": "RU road sign 8.18.svg",
+   "match": "Кроме инвалидов",
+   "score": 1.0
+  },
+  "7.26": {
+   "file": "RU road sign 1.17.svg",
+   "match": "Искусственная неровность",
+   "score": 0.98
+  }
+ }
+}

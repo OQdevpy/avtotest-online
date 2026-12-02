@@ -3,12 +3,14 @@
     python manage.py import_rules
 
 Matnlar yangilanadi; admin yuklagan belgi rasmlari va qo'lda o'chirilgan
-(`is_active=False`) holat saqlanib qoladi.
+(`is_active=False`) holat saqlanib qoladi. `data/sign_images/<kod>.png` dagi
+tayyor rasmlar faqat rasmi yo'q belgilarga qo'yiladi (manbasi `credits.json`).
 """
 
 import json
 from pathlib import Path
 
+from django.core.files import File
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
@@ -37,6 +39,8 @@ class Command(BaseCommand):
                 "group": groups[s["group"]], "order": s["order"],
                 **langs(s, "name"), **langs(s, "description")})
 
+        n_img = self.attach_images()
+
         yhq = json.loads((DATA / "yhq.json").read_text(encoding="utf-8"))
         n_items = 0
         for c in yhq["chapters"]:
@@ -61,4 +65,22 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(
             f"Belgilar: {len(signs['signs'])} ({len(groups)} guruh), "
             f"YHQ: {len(yhq['chapters'])} bob / {n_items} band, "
-            f"shpargalka: {len(sheets['sheets'])}"))
+            f"shpargalka: {len(sheets['sheets'])}, yangi rasm: {n_img}"))
+
+    def attach_images(self) -> int:
+        folder = DATA / "sign_images"
+        credits_file = folder / "credits.json"
+        if not credits_file.exists():
+            return 0
+        credits = json.loads(credits_file.read_text(encoding="utf-8"))
+        n = 0
+        for sign in RoadSign.objects.filter(image=""):
+            path = folder / f"{sign.code}.png"
+            if not path.exists():
+                continue
+            with path.open("rb") as fh:
+                sign.image.save(f"{sign.code}.png", File(fh), save=False)
+            sign.image_credit = credits.get(sign.code, "")[:255]
+            sign.save(update_fields=["image", "image_credit"])
+            n += 1
+        return n

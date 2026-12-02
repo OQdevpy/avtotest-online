@@ -1,174 +1,110 @@
-"""Yo'l belgilari rasmlarini Wikimedia Commons'dan kod bo'yicha yuklaydi.
+"""Yo'l belgilari rasmlarini Wikimedia Commons'dan yuklaydi (faqat rasmi yo'q belgilarga).
 
-    python manage.py import_sign_images --dry-run     # nima topilishini ko'rish
-    python manage.py import_sign_images               # rasmsiz belgilarga yuklash
+    python manage.py import_sign_images --dry-run     # nima qo'yilishini ko'rish
+    python manage.py import_sign_images               # yuklash
 
-Fayl nomlari taxmin qilinmaydi: avval O'zbekiston belgilari kategoriyalaridagi
-fayllar ro'yxati olinadi (bir necha so'rov), nomidagi raqam (masalan
-"UZ road sign 3.1.svg") belgi kodi bilan solishtiriladi. Faqat O'zbekiston
-belgilari olinadi. Admin yuklagan rasmlar ustidan yozilmaydi (`--overwrite`
-bo'lmasa). Muallif va litsenziya `image_credit` ga yoziladi — CC BY-SA
-rasmlarida ilovada ko'rsatilishi shart.
+Har bir belgi uchun tartib:
+ 1. O'zbekiston fayli — "UZ road sign <kod>.svg" yoki "<kod> Uzbekistan road sign.svg";
+ 2. bo'lmasa `data/sign_image_map.json` — MDH (GOST) namunasi, ruscha nomi bo'yicha
+    solishtirilgan; muallif satrida "MDH namunasi — tekshiring" deb yoziladi.
+Commons API ishlatilmaydi: Wikimedia tavsiya qilgan 330px PNG thumbnail to'g'ridan-to'g'ri
+olinadi (cheklovga kam tushadi). Admin yuklagan rasmlar ustidan yozilmaydi.
 """
 
+import hashlib
 import json
-import re
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from html import unescape
+from pathlib import Path
 
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 
 from apps.rules.models import RoadSign
 
-API = "https://commons.wikimedia.org/w/api.php"
-# Wikimedia talabi: tushunarli User-Agent (aks holda tez cheklanadi)
-UA = "Prava777RoadSigns/1.1 (https://prava777.uz; road sign catalogue for a driving theory app) python-urllib"
-CATEGORIES = [
-    "Category:SVG warning road signs of Uzbekistan",
-    "Category:SVG prohibitory road signs of Uzbekistan",
-    "Category:SVG regulatory road signs of Uzbekistan",
-    "Category:SVG information road signs of Uzbekistan",
-    "Category:SVG service road signs of Uzbekistan",
-    "Category:SVG additional road signs of Uzbekistan",
-    "Category:SVG road signs in Uzbekistan",
-    "Category:Diagrams of warning road signs of Uzbekistan",
-    "Category:Diagrams of road signs of Uzbekistan",
-]
-CODE_RE = re.compile(r"(?<![\d.])(\d\.\d{1,2}(?:\.\d{1,2})?)(?![\d])")
+UA = "Prava777RoadSigns/1.2 (https://prava777.uz; road sign catalogue for a driving theory app)"
+MAP = Path(__file__).resolve().parents[2] / "data" / "sign_image_map.json"
 
 
-class CommonsError(RuntimeError):
-    pass
+def thumb_url(fname: str, width: int = 330) -> str:
+    name = fname.replace(" ", "_")
+    h = hashlib.md5(name.encode()).hexdigest()
+    q = urllib.parse.quote(name)
+    suffix = ".png" if name.lower().endswith(".svg") else ""
+    return f"https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/{q}/{width}px-{q}{suffix}"
 
 
-def http_get(url, data=None, *, log=print, retries=5):
-    """GET (yoki POST, `data` berilsa). 429/5xx da Retry-After bo'yicha kutadi."""
-    body = urllib.parse.urlencode(data).encode() if data else None
+def page_url(fname: str) -> str:
+    return "https://commons.wikimedia.org/wiki/File:" + urllib.parse.quote(fname.replace(" ", "_"))
+
+
+def fetch(url, log, retries=4):
+    """Rasm baytlari; 404 bo'lsa None. 429/5xx da kutib qayta urinadi."""
     for i in range(retries):
-        req = urllib.request.Request(url, data=body, headers={"User-Agent": UA})
         try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
-            wait = int(e.headers.get("Retry-After") or 0) or 5 * (i + 1)
-            log(f"  Commons {e.code} — {wait} s kutilmoqda ({i + 1}/{retries})")
-            if e.code not in (429, 500, 502, 503, 504):
-                raise CommonsError(f"HTTP {e.code}: {url[:120]}") from e
+            if e.code == 404:
+                return None
+            wait = int(e.headers.get("Retry-After") or 0) or 20 * (i + 1)
+            log(f"  Wikimedia {e.code} — {wait} s kutilmoqda")
         except (urllib.error.URLError, TimeoutError) as e:
-            wait = 5 * (i + 1)
-            log(f"  tarmoq xatosi: {e} — {wait} s kutilmoqda ({i + 1}/{retries})")
-        time.sleep(min(wait, 60))
-    raise CommonsError(f"Commons javob bermadi: {url[:120]}")
-
-
-def api(params, log):
-    params = {**params, "format": "json", "formatversion": "2"}
-    return json.loads(http_get(API, params, log=log))
-
-
-def strip_html(s):
-    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", s or ""))).strip()
-
-
-def category_files(log, pause):
-    files = set()
-    for cat in CATEGORIES:
-        cont = {}
-        while True:
-            d = api({"action": "query", "list": "categorymembers", "cmtitle": cat,
-                     "cmtype": "file", "cmlimit": "500", **cont}, log)
-            got = [m["title"] for m in d.get("query", {}).get("categorymembers", [])]
-            files.update(got)
-            if "continue" not in d:
-                break
-            cont = {"cmcontinue": d["continue"]["cmcontinue"]}
-            time.sleep(pause)
-        log(f"  {cat.split(':', 1)[1]}: {len(got)} ta fayl")
-        time.sleep(pause)
-    return files
-
-
-def pick_files(files, codes):
-    """{code: title} — SVG PNG'dan afzal; bitta kod uchun bitta fayl."""
-    best = {}
-    for t in sorted(files):
-        if not re.search(r"\.(svg|png)$", t, re.I) or "historic" in t.lower():
-            continue
-        m = CODE_RE.search(t.rsplit(".", 1)[0])
-        if not m or m.group(1) not in codes:
-            continue
-        code = m.group(1)
-        if code not in best or (best[code].lower().endswith(".png") and t.lower().endswith(".svg")):
-            best[code] = t
-    return best
-
-
-def file_info(titles, log, pause):
-    out = {}
-    titles = list(titles)
-    for i in range(0, len(titles), 25):
-        d = api({"action": "query", "titles": "|".join(titles[i:i + 25]),
-                 "prop": "imageinfo", "iiprop": "url|extmetadata"}, log)
-        for p in d.get("query", {}).get("pages", []):
-            info = (p.get("imageinfo") or [None])[0]
-            if p.get("missing") or not info:
-                continue
-            meta = info.get("extmetadata", {})
-            artist = strip_html(meta.get("Artist", {}).get("value"))
-            lic = strip_html(meta.get("LicenseShortName", {}).get("value"))
-            out[p["title"]] = {"url": info["url"],
-                               "credit": " · ".join(x for x in ("Wikimedia Commons", artist, lic) if x)}
-        time.sleep(pause)
-    return out
+            wait = 20 * (i + 1)
+            log(f"  tarmoq xatosi ({e}) — {wait} s kutilmoqda")
+        time.sleep(min(wait, 120))
+    return None
 
 
 class Command(BaseCommand):
-    help = "Belgi rasmlarini Wikimedia Commons'dan yuklaydi"
+    help = "Belgi rasmlarini Wikimedia Commons'dan yuklaydi (O'zbekiston fayli, bo'lmasa MDH namunasi)"
 
     def add_arguments(self, parser):
         parser.add_argument("--dry-run", action="store_true")
         parser.add_argument("--overwrite", action="store_true", help="Rasmi borlarini ham almashtirish")
+        parser.add_argument("--no-uz", action="store_true", help="O'zbekiston fayllarini sinamaslik (tezroq)")
         parser.add_argument("--pause", type=float, default=1.0, help="So'rovlar orasidagi pauza (s)")
 
-    def handle(self, *args, dry_run, overwrite, pause, **opts):
+    def handle(self, *args, dry_run, overwrite, no_uz, pause, **opts):
         log = lambda m: (self.stdout.write(m), self.stdout.flush())  # noqa: E731
+        mapping = json.loads(MAP.read_text(encoding="utf-8"))["signs"] if MAP.exists() else {}
         signs = list(RoadSign.objects.order_by("order"))
         if not overwrite:
             signs = [s for s in signs if not s.image]
-        log(f"Rasmsiz belgilar: {len(signs)}. Commons kategoriyalari o'qilmoqda...")
-        try:
-            files = category_files(log, pause)
-            chosen = pick_files(files, {s.code for s in signs})
-            log(f"Kod bo'yicha mos fayl: {len(chosen)} ta. Muallif/litsenziya olinmoqda...")
-            info = file_info(chosen.values(), log, pause)
-        except CommonsError as e:
-            self.stderr.write(self.style.ERROR(f"To'xtatildi: {e}. Birozdan keyin qayta ishga tushiring."))
-            return
-
-        done = 0
+        log(f"Rasmsiz belgilar: {len(signs)}; moslik jadvalida: {len(mapping)} ta")
+        uz = mdh = 0
         for s in signs:
-            title = chosen.get(s.code)
-            if not title or title not in info:
+            got = None
+            if not no_uz:
+                for fname in (f"UZ road sign {s.code}.svg", f"{s.code} Uzbekistan road sign.svg"):
+                    data = None if dry_run else fetch(thumb_url(fname), log)
+                    if dry_run:
+                        # dry-run: faqat mavjudligini tekshiramiz (kichik thumbnail)
+                        data = fetch(thumb_url(fname, 60), log)
+                    time.sleep(pause)
+                    if data:
+                        got = (fname, data, f"Wikimedia Commons · {fname} · {page_url(fname)}")
+                        uz += 1
+                        break
+            if got is None and s.code in mapping:
+                fname = mapping[s.code]["file"]
+                data = fetch(thumb_url(fname, 60 if dry_run else 330), log)
+                time.sleep(pause)
+                if data:
+                    got = (fname, data, f"Wikimedia Commons · {fname} · MDH namunasi — tekshiring")
+                    mdh += 1
+            if got is None:
                 continue
-            log(f"{s.code:8} <- {title}")
-            if dry_run:
-                done += 1
-                continue
-            try:
-                content = http_get(info[title]["url"], log=log)
-            except CommonsError as e:
-                log(f"  {s.code}: yuklab bo'lmadi ({e})")
-                continue
-            ext = info[title]["url"].rsplit(".", 1)[-1].lower()
-            s.image.save(f"{s.code}.{ext}", ContentFile(content), save=False)
-            s.image_credit = info[title]["credit"][:255]
-            s.save(update_fields=["image", "image_credit"])
-            done += 1
-            time.sleep(pause)
+            fname, data, credit = got
+            log(f"{s.code:8} <- {fname}")
+            if not dry_run:
+                s.image.save(f"{s.code}.png", ContentFile(data), save=False)
+                s.image_credit = credit[:255]
+                s.save(update_fields=["image", "image_credit"])
         verb = "topildi" if dry_run else "yuklandi"
         self.stdout.write(self.style.SUCCESS(
-            f"{done} ta {verb}, {len(signs) - done} ta rasmsiz qoldi (admin'dan yuklang)"))
+            f"{uz + mdh} ta {verb} (O'zbekiston fayli: {uz}, MDH namunasi: {mdh}); "
+            f"{len(signs) - uz - mdh} ta rasmsiz — admin'dan yuklang"))
