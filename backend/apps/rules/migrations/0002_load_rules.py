@@ -1,13 +1,8 @@
-"""Qoidalar matnini (lex.uz) birinchi marta yuklaydi. Keyingi yangilanish: `manage.py import_rules`."""
+"""Avval bu yerda matn yuklanardi; endi 0004 da (yangi maydonlardan keyin) yuklanadi."""
 
-from django.core.management import call_command
 from django.db import migrations
-
-
-def load(apps, schema_editor):
-    call_command("import_rules", verbosity=0)
 
 
 class Migration(migrations.Migration):
     dependencies = [("rules", "0001_initial")]
-    operations = [migrations.RunPython(load, migrations.RunPython.noop)]
+    operations = []

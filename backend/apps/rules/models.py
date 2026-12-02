@@ -62,6 +62,11 @@ class RoadSign(models.Model):
 
 class RuleChapter(models.Model):
     num = models.PositiveSmallIntegerField("Bob", unique=True)
+    # Kontent menejer yozgan sodda tushuntirish (HTML, belgi rasmlari bilan) — rasmiy
+    # bandlardan oldin ko'rsatiladi. Bo'sh bo'lsa faqat rasmiy matn.
+    guide_uz = models.TextField("Tushuntirish (uz)", blank=True)
+    guide_ru = models.TextField("Tushuntirish (ru)", blank=True)
+    guide_cry = models.TextField("Tushuntirish (кирилл)", blank=True)
     title_uz = models.CharField("Nomi (uz)", max_length=255)
     title_ru = models.CharField("Nomi (ru)", max_length=255, blank=True)
     title_cry = models.CharField("Nomi (кирилл)", max_length=255, blank=True)

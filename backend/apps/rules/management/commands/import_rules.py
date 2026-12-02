@@ -2,8 +2,9 @@
 
     python manage.py import_rules
 
-Matnlar yangilanadi; admin yuklagan belgi rasmlari va qo'lda o'chirilgan
-(`is_active=False`) holat saqlanib qoladi. `data/sign_images/<kod>.png` dagi
+Standart holatda faqat YETISHMAYOTGAN yozuvlar qo'shiladi — React admin'da
+qilingan tahrirlar o'zgarmaydi. `--reset` — matnlarni lex.uz nusxasiga qaytaradi
+(belgi rasmlari baribir saqlanadi). `data/sign_images/<kod>.png` dagi
 tayyor rasmlar faqat rasmi yo'q belgilarga qo'yiladi (manbasi `credits.json`).
 """
 
@@ -27,15 +28,24 @@ def langs(src, base):
 class Command(BaseCommand):
     help = "Yo'l belgilari, YHQ matni va shpargalkalarni yuklaydi"
 
+    def add_arguments(self, parser):
+        parser.add_argument("--reset", action="store_true", help="Matnlarni lex.uz nusxasiga qaytarish")
+
+    def put(self, model, lookup, defaults):
+        if self.reset:
+            return model.objects.update_or_create(**lookup, defaults=defaults)[0]
+        return model.objects.get_or_create(**lookup, defaults=defaults)[0]
+
     @transaction.atomic
-    def handle(self, *args, **opts):
+    def handle(self, *args, reset=False, **opts):
+        self.reset = reset
         signs = json.loads((DATA / "signs.json").read_text(encoding="utf-8"))
         groups = {}
         for g in signs["groups"]:
-            groups[g["num"]], _ = SignGroup.objects.update_or_create(
-                num=g["num"], defaults={"order": g["order"], **langs(g, "name"), **langs(g, "intro")})
+            groups[g["num"]] = self.put(SignGroup, {"num": g["num"]},
+                                        {"order": g["order"], **langs(g, "name"), **langs(g, "intro")})
         for s in signs["signs"]:
-            RoadSign.objects.update_or_create(code=s["code"], defaults={
+            self.put(RoadSign, {"code": s["code"]}, {
                 "group": groups[s["group"]], "order": s["order"],
                 **langs(s, "name"), **langs(s, "description")})
 
@@ -44,8 +54,9 @@ class Command(BaseCommand):
         yhq = json.loads((DATA / "yhq.json").read_text(encoding="utf-8"))
         n_items = 0
         for c in yhq["chapters"]:
-            ch, _ = RuleChapter.objects.update_or_create(
-                num=c["num"], defaults={"order": c["order"], **langs(c, "title")})
+            ch = self.put(RuleChapter, {"num": c["num"]}, {"order": c["order"], **langs(c, "title")})
+            if ch.items.exists() and not self.reset:
+                continue
             ch.items.all().delete()
             RuleItem.objects.bulk_create([
                 RuleItem(chapter=ch, num=it["num"], order=it["order"], **langs(it, "text"))
@@ -55,7 +66,7 @@ class Command(BaseCommand):
 
         sheets = json.loads((DATA / "cheatsheets.json").read_text(encoding="utf-8"))
         for sh in sheets["sheets"]:
-            CheatSheet.objects.update_or_create(slug=sh["slug"], defaults={
+            self.put(CheatSheet, {"slug": sh["slug"]}, {
                 "icon": sh.get("icon", ""), "order": sh["order"], "bands": sh.get("bands", ""),
                 "sections": sh["sections"],
                 **{f"title_{lang}": sh["title"][lang] for lang in LANGS},

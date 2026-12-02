@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     "apps.releases",
     "apps.promo",
     "apps.rules",
+    "apps.posts",
 ]
 
 MIDDLEWARE = [

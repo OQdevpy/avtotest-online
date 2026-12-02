@@ -43,6 +43,9 @@ api_v1 = [
     path("app/", include("apps.releases.urls")),
     path("slides/", include("apps.promo.urls")),
     path("rules/", include("apps.rules.urls")),
+    path("posts/", include("apps.posts.urls")),
+    path("manage/", include("apps.posts.manage_urls")),
+    path("manage/rules/", include("apps.rules.manage_urls")),
 ]
 
 urlpatterns = [

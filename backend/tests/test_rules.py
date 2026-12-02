@@ -102,3 +102,18 @@ def test_bundled_images_attached_only_to_signs_without_image(monkeypatch, tmp_pa
     s31 = RoadSign.objects.get(code="3.1")
     assert s31.image.name.startswith("signs/3.1") and "RU road sign 3.1" in s31.image_credit
     assert RoadSign.objects.get(code="3.2").image.name == "signs/admin.png"
+
+
+def test_import_keeps_admin_edits_unless_reset():
+    s = RoadSign.objects.get(code="3.1")
+    s.name_uz = "Admin tahriri"
+    s.save()
+    ch = RuleChapter.objects.get(num=11)
+    item = ch.items.first()
+    item.text_uz = "<p>Tahrir</p>"
+    item.save()
+    call_command("import_rules", verbosity=0)
+    assert RoadSign.objects.get(code="3.1").name_uz == "Admin tahriri"
+    assert ch.items.first().text_uz == "<p>Tahrir</p>"
+    call_command("import_rules", "--reset", verbosity=0)
+    assert RoadSign.objects.get(code="3.1").name_uz == "Kirish taqiqlangan"

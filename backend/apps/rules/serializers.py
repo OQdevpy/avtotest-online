@@ -3,6 +3,7 @@ from rest_framework import serializers
 from common.lang import DEFAULT_LANG, TranslatedField
 
 from .models import CheatSheet, RoadSign, RuleChapter, RuleItem, SignGroup
+from .rich import render_rich
 
 
 def _tr(value, lang):
@@ -12,9 +13,16 @@ def _tr(value, lang):
     return value.get(lang) or value.get(DEFAULT_LANG) or ""
 
 
+class RichField(TranslatedField):
+    """Tarjima + formatlangan matnni (HTML) chiqarish: rasm manzillari to'liq."""
+
+    def to_representation(self, obj):
+        return render_rich(super().to_representation(obj), self.context.get("request"))
+
+
 class RoadSignSerializer(serializers.ModelSerializer):
     name = TranslatedField("name")
-    description = TranslatedField("description")
+    description = RichField("description")
     image_url = serializers.SerializerMethodField()
 
     class Meta:
@@ -30,7 +38,7 @@ class RoadSignSerializer(serializers.ModelSerializer):
 
 class SignGroupSerializer(serializers.ModelSerializer):
     name = TranslatedField("name")
-    intro = TranslatedField("intro")
+    intro = RichField("intro")
     signs = serializers.SerializerMethodField()
 
     class Meta:
@@ -43,7 +51,7 @@ class SignGroupSerializer(serializers.ModelSerializer):
 
 
 class RuleItemSerializer(serializers.ModelSerializer):
-    text = TranslatedField("text")
+    text = RichField("text")
 
     class Meta:
         model = RuleItem
@@ -52,11 +60,12 @@ class RuleItemSerializer(serializers.ModelSerializer):
 
 class RuleChapterSerializer(serializers.ModelSerializer):
     title = TranslatedField("title")
+    guide = RichField("guide")
     items = RuleItemSerializer(many=True, read_only=True)
 
     class Meta:
         model = RuleChapter
-        fields = ("num", "title", "items")
+        fields = ("num", "title", "guide", "items")
 
 
 class CheatSheetSerializer(serializers.ModelSerializer):
