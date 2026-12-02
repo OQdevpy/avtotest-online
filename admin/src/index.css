@@ -31,3 +31,21 @@ body {
 /* Edit icon hover visibility */
 .edit-trigger { opacity: 0; transition: opacity 0.15s; }
 *:hover > .edit-trigger { opacity: 1; }
+
+/* CKEditor — qorong'i admin fonida ham o'qiladigan bo'lsin */
+.rich-editor .ck-editor__editable { min-height: 160px; max-height: 480px; background: #fff; color: #111827; }
+.rich-editor .ck.ck-toolbar { background: #f1f5f9; }
+.rich-view { color: #e2e8f0; font-size: 15px; line-height: 1.6; }
+.rich-view p { margin: 0 0 .6em; }
+.rich-view h3 { font-size: 1.15em; font-weight: 700; margin: .6em 0 .3em; }
+.rich-view h4 { font-size: 1.05em; font-weight: 700; margin: .5em 0 .3em; }
+.rich-view ul { list-style: disc; padding-left: 1.4em; margin: 0 0 .6em; }
+.rich-view ol { list-style: decimal; padding-left: 1.4em; margin: 0 0 .6em; }
+.rich-view a { color: #60a5fa; text-decoration: underline; }
+.rich-view img { max-width: 100%; height: auto; border-radius: 8px; background: #fff; display: inline-block; }
+.rich-view figure { margin: .6em auto; }
+.rich-view figure.image_resized img { width: 100%; }
+.rich-view figcaption { font-size: .85em; color: #94a3b8; text-align: center; }
+.rich-view blockquote { border-left: 3px solid #64748b; padding-left: .8em; color: #cbd5e1; }
+.rich-view table { border-collapse: collapse; margin: .6em 0; }
+.rich-view td, .rich-view th { border: 1px solid #475569; padding: 4px 8px; }

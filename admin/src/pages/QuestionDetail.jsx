@@ -11,7 +11,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { useData } from '../context/DataContext';
 import ImagePreview from '../components/ImagePreview';
 import QuestionVideo from '../components/QuestionVideo';
-import { mediaUrl } from '../services/api';
+import { mediaUrl, BACKEND_URL } from '../services/api';
+import RichEditor, { RichView } from '../components/RichEditor';
 
 // ─── Sortable savol raqami ───
 function SortableQuestionNum({ id, index, isActive, onClick }) {
@@ -117,6 +118,13 @@ function QuestionImageComponent({ currentItem, editing, onClickImage, fileInputR
   );
 }
 
+// Oddiy izoh matnini CKEditor uchun HTML'ga (har qator — alohida paragraf)
+function plainToHtml(text) {
+  if (!text) return '';
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return text.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+}
+
 export default function QuestionDetail() {
   const { sectionId, lessonId } = useParams();
   const navigate = useNavigate();
@@ -203,6 +211,10 @@ export default function QuestionDetail() {
       explanation_uz: currentQ.explanation_uz || '',
       explanation_ru: currentQ.explanation_ru || '',
       explanation_cry: currentQ.explanation_cry || '',
+      // Formatlangan izoh: bo'lsa o'zi, bo'lmasa oddiy matndan boshlanadi
+      ...Object.fromEntries(['uz', 'ru', 'cry'].map((l) => [
+        `explanation_html_${l}`, currentQ[`explanation_html_${l}`] || plainToHtml(currentQ[`explanation_${l}`]),
+      ])),
       image: currentQ.image,
       explanation_image: currentQ.explanation_image || '',
       video: currentQ.video || '',
@@ -261,9 +273,10 @@ export default function QuestionDetail() {
       text_uz: editQ.text_uz,
       text_ru: editQ.text_ru,
       text_cry: editQ.text_cry,
-      explanation_uz: editQ.explanation_uz,
-      explanation_ru: editQ.explanation_ru,
-      explanation_cry: editQ.explanation_cry,
+      // Oddiy izoh matnini backend HTML'dan o'zi chiqaradi (eski ilovalar uchun)
+      explanation_html_uz: editQ.explanation_html_uz,
+      explanation_html_ru: editQ.explanation_html_ru,
+      explanation_html_cry: editQ.explanation_html_cry,
       is_in_web: editQ.is_in_web,
       is_published: editQ.is_published,
     };
@@ -359,6 +372,8 @@ export default function QuestionDetail() {
   useEffect(() => {
     if (!editing) return undefined;
     const onPaste = (e) => {
+      // CKEditor ichida — rasm matn orasiga qo'yiladi, izoh rasmiga emas
+      if (e.target?.closest?.('.ck-editor, .ck-content')) return;
       const item = [...(e.clipboardData?.items || [])]
         .find((it) => it.kind === 'file' && it.type.startsWith('image/'));
       const file = item?.getAsFile();
@@ -584,24 +599,27 @@ export default function QuestionDetail() {
             {/* Izoh matni (O'qish yoki tahrirlash) */}
             {editing ? (
               <div className="mt-3 p-3 rounded-lg bg-blue-950/30 border border-blue-800/40">
-                <div className="text-xs font-semibold text-amber-300 mb-1">💡 Izoh matni ({lang.toUpperCase()}):</div>
-                <textarea
-                  value={editQ[`explanation_${lang}`] || ''}
-                  onChange={e => setEditQ(prev => ({ ...prev, [`explanation_${lang}`]: e.target.value }))}
-                  rows={3}
-                  placeholder="Savol bo'yicha tushuntirish / izoh matni..."
-                  className="w-full bg-slate-900 border border-blue-500/50 rounded p-2 text-white text-xs outline-none"
+                <div className="text-xs font-semibold text-amber-300 mb-1">💡 Izoh matni ({lang.toUpperCase()}) — formatlash va matn ichida rasm:</div>
+                <RichEditor
+                  key={`${currentQ.id}-${lang}`}
+                  value={editQ[`explanation_html_${lang}`] || ''}
+                  onChange={(html) => setEditQ(prev => ({ ...prev, [`explanation_html_${lang}`]: html }))}
+                  uploadUrl={`/manage/questions/${currentQ.id}/rich-image/`}
                 />
               </div>
             ) : (
-              getVal(currentQ, 'explanation') && (
+              (currentQ[`explanation_html_${lang}`] || getVal(currentQ, 'explanation')) && (
                 <div className="mt-3 p-3 rounded-lg bg-amber-950/20 border border-amber-500/30">
                   <div className="text-xs font-semibold text-amber-400 mb-1 flex items-center gap-1">
                     💡 Izoh matni:
                   </div>
-                  <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">
-                    {getVal(currentQ, 'explanation')}
-                  </p>
+                  {currentQ[`explanation_html_${lang}`] ? (
+                    <RichView html={currentQ[`explanation_html_${lang}`]} mediaBase={BACKEND_URL} />
+                  ) : (
+                    <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">
+                      {getVal(currentQ, 'explanation')}
+                    </p>
+                  )}
                 </div>
               )
             )}
