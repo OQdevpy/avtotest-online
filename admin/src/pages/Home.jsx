@@ -20,6 +20,18 @@ export default function Home() {
           <span className="text-6xl">⚡</span>
           <span>{t('blits')}</span>
         </div>
+        <div onClick={() => navigate('/rules')}
+          className="w-70 h-55 rounded-2xl cursor-pointer flex flex-col items-center justify-center gap-4 text-white text-xl font-semibold transition-all hover:-translate-y-1.5"
+          style={{ background: 'linear-gradient(135deg, #e11d48, #be123c)', boxShadow: '0 8px 32px rgba(0,0,0,0.3)' }}>
+          <span className="text-6xl">🚦</span>
+          <span>Qoidalar</span>
+        </div>
+        <div onClick={() => navigate('/posts')}
+          className="w-70 h-55 rounded-2xl cursor-pointer flex flex-col items-center justify-center gap-4 text-white text-xl font-semibold transition-all hover:-translate-y-1.5"
+          style={{ background: 'linear-gradient(135deg, #6366f1, #4338ca)', boxShadow: '0 8px 32px rgba(0,0,0,0.3)' }}>
+          <span className="text-6xl">📰</span>
+          <span>Maqolalar</span>
+        </div>
       </div>
     </div>
   );

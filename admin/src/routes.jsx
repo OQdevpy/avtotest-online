@@ -6,6 +6,8 @@ import Sections from './pages/Sections';
 import Lessons from './pages/Lessons';
 import QuestionDetail from './pages/QuestionDetail';
 import BlitsPage from './pages/BlitsPage';
+import Posts from './pages/Posts';
+import Rules from './pages/Rules';
 import Login from './pages/Login';
 import { useAuth } from './context/AuthContext';
 
@@ -37,6 +39,8 @@ export const router = createBrowserRouter([
           { path: 'sections/:sectionId/lessons', element: <Lessons /> },
           { path: 'sections/:sectionId/lessons/:lessonId/questions', element: <QuestionDetail /> },
           { path: 'blits', element: <BlitsPage /> },
+          { path: 'posts', element: <Posts /> },
+          { path: 'rules', element: <Rules /> },
         ],
       },
     ],
