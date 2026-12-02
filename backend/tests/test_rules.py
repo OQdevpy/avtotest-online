@@ -128,6 +128,7 @@ def test_guides_loaded_only_into_empty_fields(monkeypatch, tmp_path):
         "11": {"guide_uz": '<p>Tez</p><img data-sign="3.24"><script>x</script>', "guide_ru": "<p>Быстро</p>", "guide_cry": "<p>Тез</p>"},
         "12": {"guide_uz": "<p>Quvib o'tish</p>", "guide_ru": "", "guide_cry": ""},
     }}))
+    RuleChapter.objects.update(guide_uz="", guide_ru="", guide_cry="")
     RuleChapter.objects.filter(num=12).update(guide_uz="<p>Admin yozgan</p>")
     monkeypatch.setattr(cmd, "DATA", tmp_path)
     c = cmd.Command()
@@ -136,3 +137,10 @@ def test_guides_loaded_only_into_empty_fields(monkeypatch, tmp_path):
     ch11 = RuleChapter.objects.get(num=11)
     assert ch11.guide_uz == '<p>Tez</p><img data-sign="3.24">' and ch11.guide_ru == "<p>Быстро</p>"
     assert RuleChapter.objects.get(num=12).guide_uz == "<p>Admin yozgan</p>"
+
+
+def test_bundled_guides_cover_all_chapters():
+    # Migratsiya kontent menejer tushuntirishlarini barcha boblarga yozadi.
+    assert not RuleChapter.objects.filter(guide_uz="").exists()
+    assert not RuleChapter.objects.filter(guide_ru="").exists()
+    assert "<script" not in RuleChapter.objects.get(num=11).guide_uz
