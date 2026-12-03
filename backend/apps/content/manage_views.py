@@ -6,6 +6,7 @@ kira olmaydi — kontent nazorati faqat shefda.
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -37,6 +38,20 @@ from .manage_serializers import (
 )
 from .models import Answer, Blits, BlitsQuestion, Lesson, Question, Section, Ticket
 from .tickets import assign_to_ticket
+
+
+def remove_unless_shared(relative: str, question_pk: int) -> None:
+    """Eski rasmni o'chiradi — boshqa savol ham shu faylni ishlatmasa.
+
+    Admin bir savolning rasm yo'lini nusxalab boshqasiga qo'yishi mumkin: bitta fayl
+    ikki savolda turadi va biri almashtirilganda ikkinchisi buzilmasligi kerak.
+    """
+    if not relative:
+        return
+    shared = (Question.objects.exclude(pk=question_pk)
+              .filter(Q(image=relative) | Q(explanation_image=relative)).exists())
+    if not shared:
+        remove_quietly(relative)
 
 
 class ReorderMixin:
@@ -87,7 +102,7 @@ class _MediaUploadMixin:
         except UnreadableImage as exc:
             raise ValidationError({"file": str(exc)}) from exc
 
-        remove_quietly(question.image)
+        remove_unless_shared(question.image, question.pk)
         question.image = relative
         question.save(update_fields=["image", "updated_at"])
         return Response({"image": relative})
@@ -149,7 +164,7 @@ class _MediaUploadMixin:
         except UnreadableImage as exc:
             raise ValidationError({"file": str(exc)}) from exc
 
-        remove_quietly(question.explanation_image)
+        remove_unless_shared(question.explanation_image, question.pk)
         question.explanation_image = relative
         question.save(update_fields=["explanation_image", "updated_at"])
         return Response({"explanation_image": relative})

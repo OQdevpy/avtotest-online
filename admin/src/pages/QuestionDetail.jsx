@@ -34,6 +34,54 @@ function looksLikeImagePath(text) {
   return !t.includes('\n') && /^([a-zA-Z]:[\\/]|\\\\|file:\/\/|\/)/.test(t) && IMAGE_EXT.test(t);
 }
 
+/** Admin'dan nusxalangan rasm manzili → `images/...` (backend ham xuddi shunday qiladi). */
+function toMediaPath(text) {
+  let v = (text || '').trim().replace(/^["']|["']$/g, '').split(/[?#]/)[0];
+  const i = v.indexOf('/media/');
+  if (i >= 0) v = v.slice(i + '/media/'.length);
+  return v.replace(/^\/+/, '').replace(/^media\//, '');
+}
+
+/** Bufer matni — serverdagi rasm yo'li (images/... yoki .../media/...) */
+function isServerImagePath(text) {
+  const t = (text || '').trim();
+  if (!t || t.includes('\n')) return false;
+  return (/^["']?(images\/|\/?media\/)/.test(t) || /^https?:\/\/[^\s]+\/media\//.test(t)) && IMAGE_EXT.test(toMediaPath(t));
+}
+
+/** Izoh rasmining serverdagi yo'li: ko'rish rejimida nusxalash, tahrirda yozish/qo'yish. */
+function ImagePathRow({ value, onChange, placeholder }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    if (!value) return;
+    try { await navigator.clipboard.writeText(value); } catch {
+      const ta = document.createElement('textarea'); ta.value = value; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+    }
+    setCopied(true); setTimeout(() => setCopied(false), 1500);
+  };
+  return (
+    <div className="flex items-center gap-1 mt-2">
+      <span className="text-[11px] text-slate-400 shrink-0">📁 Yo'l:</span>
+      {onChange ? (
+        <input
+          value={value}
+          onChange={(e) => onChange(toMediaPath(e.target.value))}
+          placeholder={placeholder}
+          spellCheck={false}
+          className="flex-1 min-w-0 bg-slate-900/60 border border-slate-600 rounded px-2 py-1 text-xs text-green-300 font-mono outline-none focus:border-blue-400"
+        />
+      ) : (
+        <span className="flex-1 min-w-0 truncate text-xs text-green-400 font-mono select-all" title={value}>{value}</span>
+      )}
+      <button type="button" onClick={copy} disabled={!value} title="Yo'lni nusxalash — boshqa savolga qo'yish uchun"
+        className="shrink-0 text-xs px-2 py-1 rounded bg-slate-700 text-white hover:bg-slate-600 disabled:opacity-40 cursor-pointer">
+        {copied ? '✓ Nusxalandi' : '📋 Nusxalash'}
+      </button>
+    </div>
+  );
+}
+
 // ─── Sortable savol raqami ───
 function SortableQuestionNum({ id, index, isActive, onClick }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
@@ -188,6 +236,7 @@ export default function QuestionDetail() {
   // Fayl yo'li nusxalanganda: brauzer yo'l orqali faylni o'qiy olmaydi — tanlash oynasi ochiladi
   const [pathHint, setPathHint] = useState(false);
   const [descDragOver, setDescDragOver] = useState(false);
+  const [descPathMissing, setDescPathMissing] = useState(false);
 
   const currentQ = questionsList[activeIndex];
   const currentAnswers = currentQ ? getAnswersByQuestion(currentQ.id) : [];
@@ -245,6 +294,8 @@ export default function QuestionDetail() {
       is_published: currentQ.is_published,
     });
     setEditAnswers(currentAnswers.map(a => ({ ...a })));
+    setDescPathMissing(false);
+    setPathHint(false);
     setRemovedAnswerIds([]);
     setPendingImageFile(null);
     setPendingImagePreview(null);
@@ -303,6 +354,10 @@ export default function QuestionDetail() {
       is_in_web: editQ.is_in_web,
       is_published: editQ.is_published,
     };
+    // Izoh rasmi: boshqa savoldan qo'yilgan yo'l yoki × bilan olib tashlangan
+    if (!pendingDescFile && (editQ.explanation_image || '') !== (currentQ.explanation_image || '')) {
+      questionUpdate.explanation_image = editQ.explanation_image || '';
+    }
     // Video × bilan olib tashlangan bo'lsa
     if (!editQ.video && !pendingVideoFile && currentQ.video) questionUpdate.video = '';
     await updateQuestion(currentQ.id, questionUpdate);
@@ -404,9 +459,16 @@ export default function QuestionDetail() {
         setDescFile(asDescFile(file));
         return;
       }
-      // Matn maydonida emas va bufer — rasm fayli yo'li bo'lsa, tanlash oynasini ochamiz
       const inField = e.target?.closest?.('input, textarea, [contenteditable="true"]');
-      if (!inField && looksLikeImagePath(e.clipboardData?.getData('text/plain'))) {
+      const text = e.clipboardData?.getData('text/plain');
+      // Boshqa savoldan nusxalangan server yo'li (images/...) — o'sha rasm ishlatiladi
+      if (!inField && isServerImagePath(text)) {
+        e.preventDefault();
+        setDescPath(toMediaPath(text));
+        return;
+      }
+      // Kompyuterdagi fayl yo'li — tanlash oynasini ochamiz
+      if (!inField && looksLikeImagePath(text)) {
         e.preventDefault();
         openPickerForPath();
       }
@@ -427,6 +489,7 @@ export default function QuestionDetail() {
         }
         if (it.types.includes('text/plain')) {
           const text = await (await it.getType('text/plain')).text();
+          if (isServerImagePath(text)) { setDescPath(toMediaPath(text)); return; }
           if (looksLikeImagePath(text)) { openPickerForPath(); return; }
         }
       }
@@ -440,6 +503,14 @@ export default function QuestionDetail() {
   function asDescFile(file) {
     const ext = (file.name.match(IMAGE_EXT)?.[1] || file.type.split('/')[1] || 'png').toLowerCase();
     return new File([file], `izoh-${Date.now()}.${ext}`, { type: file.type || `image/${ext === 'jpg' ? 'jpeg' : ext}` });
+  }
+
+  // Serverdagi mavjud rasm yo'li — fayl qayta yuklanmaydi, saqlashda yo'l yoziladi
+  function setDescPath(path) {
+    setPathHint(false);
+    setPendingDescFile(null);
+    setPendingDescPreview(null);
+    setEditQ(prev => ({ ...prev, explanation_image: path }));
   }
 
   // Fayl yo'li nusxalangan: tanlash oynasini ochamiz — u yerda Ctrl+V va Enter yetarli
@@ -725,12 +796,20 @@ export default function QuestionDetail() {
                     return (
                       <div className="relative">
                         <img
+                          key={displaySrc}
                           src={displaySrc}
                           alt="Izoh rasmi"
                           className="block mx-auto max-w-full max-h-56 rounded bg-white cursor-zoom-in object-contain"
                           onClick={() => setPreviewDescImage(displaySrc)}
-                          onError={(e) => { e.target.style.display = 'none'; }}
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                            if (!pendingDescPreview) setDescPathMissing(true);
+                          }}
+                          onLoad={() => setDescPathMissing(false)}
                         />
+                        {descPathMissing && !pendingDescPreview && (
+                          <p className="text-xs text-red-400 mt-1">⚠️ Bu yo'lda rasm topilmadi — yo'lni tekshiring</p>
+                        )}
                         {pendingDescPreview && (
                           <p className="text-xs text-yellow-400 mt-1">⏳ Yangi fayl tanlandi (saqlashni bosing)</p>
                         )}
@@ -747,6 +826,11 @@ export default function QuestionDetail() {
                   })() : (
                     <p className="text-slate-500 text-xs">Izoh rasmi kiritilmagan — rasmni nusxalab Ctrl+V bosing</p>
                   )}
+                  <ImagePathRow
+                    value={pendingDescFile ? '' : (editQ.explanation_image || '')}
+                    onChange={(v) => { setDescPathMissing(false); setDescPath(v); }}
+                    placeholder={pendingDescFile ? "Yangi fayl — saqlangach yo'li chiqadi" : "images/... — boshqa savoldan nusxalangan yo'lni qo'ying"}
+                  />
                 </div>
               ) : (
                 currentQ.explanation_image ? (() => {
@@ -760,6 +844,7 @@ export default function QuestionDetail() {
                         onClick={() => setPreviewDescImage(displaySrc)}
                         title="Kattalashtirib ko'rish"
                       />
+                      <ImagePathRow value={currentQ.explanation_image} />
                     </div>
                   );
                 })() : (

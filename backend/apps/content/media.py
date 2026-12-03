@@ -90,6 +90,26 @@ def save_video(source, dest_stem: str, original_name: str) -> str:
     return _save_as_is(source, VIDEO_DIR, dest_stem, extension)
 
 
+IMAGE_SUFFIXES = {".webp", ".png", ".jpg", ".jpeg", ".gif"}
+
+
+def normalize_media_path(value: str) -> str:
+    """Admin'dan nusxalangan rasm manzilini `images/...` ko'rinishiga keltiradi.
+
+    `https://admin.prava777.uz/media/images/a.webp`, `/media/images/a.webp`,
+    `media/images/a.webp` va `images/a.webp` — hammasi `images/a.webp` bo'ladi.
+    """
+    value = (value or "").strip().strip('"').strip("'").split("?")[0].split("#")[0]
+    marker = "/" + settings.MEDIA_URL.strip("/") + "/"
+    if marker in value:
+        value = value.split(marker, 1)[1]
+    value = value.lstrip("/")
+    prefix = settings.MEDIA_URL.strip("/") + "/"
+    if value.startswith(prefix):
+        value = value[len(prefix):]
+    return value
+
+
 def remove_quietly(relative: str) -> None:
     """Eski faylni o'chiradi; yo'q bo'lsa jim o'tadi."""
     if not relative:

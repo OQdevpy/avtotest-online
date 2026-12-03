@@ -5,8 +5,11 @@ o'zi tahrirlaydi, shuning uchun hammasi ochiq keladi va yoziladi.
 `common.lang.TranslatedField` ataylab ishlatilmaydi.
 """
 
+from pathlib import Path
+
 from rest_framework import serializers
 
+from .media import IMAGE_SUFFIXES, media_path, normalize_media_path
 from .rich import sanitize, to_text
 
 from .models import (
@@ -47,6 +50,24 @@ class ManageQuestionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Question
         fields = "__all__"
+
+    def validate_explanation_image(self, value):
+        """Boshqa savoldan nusxalangan rasm yo'li: `images/...` yoki to'liq havola.
+
+        Fayl serverda bo'lishi shart — aks holda ilovada rasm bo'sh chiqadi.
+        """
+        rel = normalize_media_path(value)
+        if not rel:
+            return ""
+        if self.instance is not None and rel == self.instance.explanation_image:
+            return rel  # o'zgarmagan (eski qiymat) — tekshirmaymiz
+        path = Path(rel)
+        if path.is_absolute() or ".." in path.parts or path.suffix.lower() not in IMAGE_SUFFIXES:
+            raise serializers.ValidationError(
+                "Rasm yo'li noto'g'ri. Masalan: images/q12_izoh_ab12cd.webp")
+        if not media_path(rel).is_file():
+            raise serializers.ValidationError(f"Serverda bunday rasm yo'q: {rel}")
+        return rel
 
     def validate(self, attrs):
         # Formatlangan izoh tozalanadi va oddiy matni eski maydonga yoziladi —

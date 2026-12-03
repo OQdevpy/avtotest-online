@@ -197,3 +197,76 @@ def test_image_upload_changes_content_version(api, admin_user, auth, question, m
                       field=field)
     assert response.status_code == 200
     assert content_version() != before
+
+
+# --- Rasm yo'lini boshqa savolga qo'yish ---------------------------------------
+
+def patch_q(api, question, data):
+    return api.patch(f"/api/v1/manage/questions/{question.id}/", data, format="json")
+
+
+@pytest.fixture
+def izoh_file(media_root):
+    (media_root / "images" / "q1_izoh_ab12.webp").write_bytes(png_bytes())
+    return "images/q1_izoh_ab12.webp"
+
+
+@pytest.mark.parametrize("value", [
+    "images/q1_izoh_ab12.webp",
+    "/media/images/q1_izoh_ab12.webp",
+    "https://admin.prava777.uz/media/images/q1_izoh_ab12.webp?v=2",
+    '  "media/images/q1_izoh_ab12.webp"  ',
+])
+def test_explanation_image_path_can_be_reused(api, admin_user, auth, question, izoh_file, value):
+    auth(api, admin_user)
+    response = patch_q(api, question, {"explanation_image": value})
+    assert response.status_code == 200, response.content
+    question.refresh_from_db()
+    assert question.explanation_image == izoh_file
+
+
+@pytest.mark.parametrize("value", ["images/yoq.webp", "../../etc/passwd.png", "images/a.txt"])
+def test_explanation_image_bad_path_rejected(api, admin_user, auth, question, media_root, value):
+    auth(api, admin_user)
+    assert patch_q(api, question, {"explanation_image": value}).status_code == 400
+
+
+def test_explanation_image_can_be_cleared(api, admin_user, auth, question, izoh_file):
+    question.explanation_image = izoh_file
+    question.save(update_fields=["explanation_image"])
+    auth(api, admin_user)
+    assert patch_q(api, question, {"explanation_image": ""}).status_code == 200
+    question.refresh_from_db()
+    assert question.explanation_image == ""
+
+
+def test_unchanged_legacy_path_not_rechecked(api, admin_user, auth, question, media_root):
+    # Eski qiymat (fayli bu serverda yo'q) saqlashga xalaqit bermasligi kerak
+    question.explanation_image = "images/eski_yoq.png"
+    question.save(update_fields=["explanation_image"])
+    auth(api, admin_user)
+    response = patch_q(api, question, {"explanation_image": "images/eski_yoq.png", "text_uz": "Yangi"})
+    assert response.status_code == 200
+
+
+def test_shared_image_not_deleted_when_other_question_replaces_it(
+        api, admin_user, auth, question, make_question, izoh_file, media_root):
+    other = make_question(question.lesson, "Ikkinchi savol", order=1)
+    for q in (question, other):
+        q.explanation_image = izoh_file
+        q.save(update_fields=["explanation_image"])
+    auth(api, admin_user)
+    upload(api, other, {"file": SimpleUploadedFile("b.png", png_bytes("blue"), "image/png")},
+           field="explanation-image")
+    assert (media_root / izoh_file).exists()  # birinchi savol rasmi saqlanib qoldi
+    question.refresh_from_db()
+    assert question.explanation_image == izoh_file
+
+
+def test_unshared_image_still_deleted_on_replace(api, admin_user, auth, question, izoh_file, media_root):
+    question.explanation_image = izoh_file
+    question.save(update_fields=["explanation_image"])
+    auth(api, admin_user)
+    upload(api, question, {"file": SimpleUploadedFile("b.png", png_bytes("blue"), "image/png")},
+           field="explanation-image")
+    assert not (media_root / izoh_file).exists()
