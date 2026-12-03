@@ -14,6 +14,26 @@ import QuestionVideo from '../components/QuestionVideo';
 import { mediaUrl, BACKEND_URL } from '../services/api';
 import RichEditor, { RichView } from '../components/RichEditor';
 
+// ─── Rasmni buferdan / sudrab tashlashdan olish ───
+const IMAGE_EXT = /\.(png|jpe?g|jfif|gif|webp|bmp|avif|heic)$/i;
+
+/** Bufer yoki sudrab tashlangan ma'lumotdan rasm faylini oladi: skrinshot, "Copy image"
+ *  va Explorer'da Ctrl+C bilan nusxalangan faylning o'zi (turi bo'sh bo'lsa — kengaytmadan). */
+function imageFromTransfer(dt) {
+  if (!dt) return null;
+  const files = [...(dt.files || [])];
+  for (const it of dt.items || []) {
+    if (it.kind === 'file') { const f = it.getAsFile(); if (f) files.push(f); }
+  }
+  return files.find((f) => f.type.startsWith('image/') || IMAGE_EXT.test(f.name)) || null;
+}
+
+/** "Yo'lini nusxalash" (Copy as path) natijasi: "C:\\...\\rasm.png", file:///... */
+function looksLikeImagePath(text) {
+  const t = (text || '').trim().replace(/^"|"$/g, '');
+  return !t.includes('\n') && /^([a-zA-Z]:[\\/]|\\\\|file:\/\/|\/)/.test(t) && IMAGE_EXT.test(t);
+}
+
 // ─── Sortable savol raqami ───
 function SortableQuestionNum({ id, index, isActive, onClick }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
@@ -165,6 +185,9 @@ export default function QuestionDetail() {
   const [pendingVideoPreview, setPendingVideoPreview] = useState(null);
   const fileInputRef = useRef(null);
   const descImageInputRef = useRef(null);
+  // Fayl yo'li nusxalanganda: brauzer yo'l orqali faylni o'qiy olmaydi — tanlash oynasi ochiladi
+  const [pathHint, setPathHint] = useState(false);
+  const [descDragOver, setDescDragOver] = useState(false);
 
   const currentQ = questionsList[activeIndex];
   const currentAnswers = currentQ ? getAnswersByQuestion(currentQ.id) : [];
@@ -358,6 +381,7 @@ export default function QuestionDetail() {
 
   // Izoh rasmi tanlash
   const setDescFile = (file) => {
+    setPathHint(false);
     setPendingDescFile(file);
     setPendingDescPreview(URL.createObjectURL(file));
   };
@@ -374,13 +398,18 @@ export default function QuestionDetail() {
     const onPaste = (e) => {
       // CKEditor ichida — rasm matn orasiga qo'yiladi, izoh rasmiga emas
       if (e.target?.closest?.('.ck-editor, .ck-content')) return;
-      const item = [...(e.clipboardData?.items || [])]
-        .find((it) => it.kind === 'file' && it.type.startsWith('image/'));
-      const file = item?.getAsFile();
-      if (!file) return; // oddiy matn — odatdagidek qo'yiladi
-      e.preventDefault();
-      const ext = file.type.split('/')[1] || 'png';
-      setDescFile(new File([file], `izoh-${Date.now()}.${ext}`, { type: file.type }));
+      const file = imageFromTransfer(e.clipboardData);
+      if (file) {
+        e.preventDefault();
+        setDescFile(asDescFile(file));
+        return;
+      }
+      // Matn maydonida emas va bufer — rasm fayli yo'li bo'lsa, tanlash oynasini ochamiz
+      const inField = e.target?.closest?.('input, textarea, [contenteditable="true"]');
+      if (!inField && looksLikeImagePath(e.clipboardData?.getData('text/plain'))) {
+        e.preventDefault();
+        openPickerForPath();
+      }
     };
     window.addEventListener('paste', onPaste);
     return () => window.removeEventListener('paste', onPaste);
@@ -396,11 +425,34 @@ export default function QuestionDetail() {
           setDescFile(new File([blob], `izoh-${Date.now()}.${type.split('/')[1] || 'png'}`, { type }));
           return;
         }
+        if (it.types.includes('text/plain')) {
+          const text = await (await it.getType('text/plain')).text();
+          if (looksLikeImagePath(text)) { openPickerForPath(); return; }
+        }
       }
-      alert("Buferda rasm yo'q. Avval rasmni nusxalang (Copy image yoki skrinshot).");
+      alert("Buferda rasm topilmadi.\n\nFaylni nusxalagan bo'lsangiz (Explorer'da Ctrl+C) — shu sahifada Ctrl+V bosing yoki faylni «Izoh rasmi» maydoniga sudrab tashlang.");
     } catch {
       alert("Brauzer buferni o'qishga ruxsat bermadi. Rasmni nusxalab, Ctrl+V bosing.");
     }
+  };
+
+  // Buferdagi fayl nomi saqlanadi (izoh-<vaqt>.<kengaytma>)
+  function asDescFile(file) {
+    const ext = (file.name.match(IMAGE_EXT)?.[1] || file.type.split('/')[1] || 'png').toLowerCase();
+    return new File([file], `izoh-${Date.now()}.${ext}`, { type: file.type || `image/${ext === 'jpg' ? 'jpeg' : ext}` });
+  }
+
+  // Fayl yo'li nusxalangan: tanlash oynasini ochamiz — u yerda Ctrl+V va Enter yetarli
+  function openPickerForPath() {
+    setPathHint(true);
+    descImageInputRef.current?.click();
+  }
+
+  const onDescDrop = (e) => {
+    e.preventDefault();
+    setDescDragOver(false);
+    const file = imageFromTransfer(e.dataTransfer);
+    if (file) setDescFile(asDescFile(file));
   };
 
   // Izoh rasmi manbai
@@ -625,7 +677,13 @@ export default function QuestionDetail() {
             )}
 
             {/* Izoh rasmi bo'limi */}
-            <div className="mt-3 p-3 rounded-lg" style={{ background: 'rgba(100,140,220,0.1)', border: '1px solid rgba(100,140,220,0.3)' }}>
+            <div
+              className="mt-3 p-3 rounded-lg"
+              style={{ background: descDragOver ? 'rgba(16,185,129,0.15)' : 'rgba(100,140,220,0.1)', border: descDragOver ? '2px dashed rgb(16,185,129)' : '1px solid rgba(100,140,220,0.3)' }}
+              onDragOver={editing ? (e) => { e.preventDefault(); setDescDragOver(true); } : undefined}
+              onDragLeave={editing ? () => setDescDragOver(false) : undefined}
+              onDrop={editing ? onDescDrop : undefined}
+            >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-blue-300 font-semibold">📝 Izoh rasmi</span>
                 {editing && (
@@ -656,6 +714,12 @@ export default function QuestionDetail() {
                     className="hidden"
                     onChange={handleDescImageChange}
                   />
+                  {pathHint && (
+                    <div className="mb-2 text-xs rounded px-2 py-1.5 bg-amber-500/15 border border-amber-500/40 text-amber-200">
+                      Fayl yo'li nusxalangan. Ochilgan oynada «Fayl nomi» maydoniga <b>Ctrl+V</b> bosing va <b>Enter</b>.
+                    </div>
+                  )}
+                  <div className="mb-1 text-[11px] text-slate-400">Ctrl+V — nusxalangan rasm yoki fayl · faylni shu yerga sudrab tashlash mumkin</div>
                   {(pendingDescPreview || editQ.explanation_image) ? (() => {
                     const displaySrc = getDescImageSrc(editQ, !!pendingDescPreview);
                     return (
