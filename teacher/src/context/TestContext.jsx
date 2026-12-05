@@ -254,6 +254,13 @@ const ContextProvider = ({ children }) => {
         localStorage.setItem('lang', lang);
     }
 
+    // To'g'ri javobni bosmasdan oldin ko'rsatish (navbar'dagi checkbox)
+    const [showAnswers, setShowAnswers] = useState(localStorage.getItem('showAnswers') === '1');
+    const toggleShowAnswers = (value) => {
+        setShowAnswers(value);
+        localStorage.setItem('showAnswers', value ? '1' : '0');
+    }
+
     // get translation
     const [translations, setTranslations] = useState({});
     const data = {
@@ -346,6 +353,11 @@ const ContextProvider = ({ children }) => {
             "ru": "Варианты",
             "uz": "Variantlar",
             "cry": "Вариантлар"
+        },
+        "showAnswers": {
+            "ru": "Ответы",
+            "uz": "Javoblar",
+            "cry": "Жавоблар"
         },
         "selectQuestionCount": {
             "ru": "Выберите количество вопросов",
@@ -452,6 +464,8 @@ const ContextProvider = ({ children }) => {
 
                 lang,
                 changeLang,
+                showAnswers,
+                toggleShowAnswers,
                 getTranslation,
                 getTranslationValue,
                 loading,

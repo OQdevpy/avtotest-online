@@ -5,6 +5,7 @@ import { LiaBarsSolid, LiaTimesSolid } from "react-icons/lia";
 import { useCustomContext } from '../context/TestContext';
 import Lang from './Lang';
 import UpdatedDate from './UpdatedDate';
+import ShowAnswersToggle from './ShowAnswersToggle';
 import LogOut from './LogOut'; // Import the LogOut component
 
 function Navbar() {
@@ -35,6 +36,7 @@ function Navbar() {
                 <div className="flex items-center gap-4">
                     <div className='hidden md:flex gap-4'>
                         <UpdatedDate />
+                        <ShowAnswersToggle />
                         <Lang />
                         {/* LogOut component with rotated logout icon */}
                         <LogOut />
@@ -67,6 +69,7 @@ function Navbar() {
                     </div>
 
                     <div className='flex gap-5 items-center justify-between'>
+                        <ShowAnswersToggle />
                         <Lang />
                         {/* LogOut component for mobile view */}
                         <LogOut />
