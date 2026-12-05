@@ -12,7 +12,7 @@ import LessonBanner from "./LessonBanner";
 
 const OraliqLessonDetailComponent = ({ oraliqLessontest, banner = "", lessonTitle = "" }) => {
   const data = oraliqLessontest.oraliqLessontest;
-  const { getTranslation, getTranslationValue, media_path } = useCustomContext();
+  const { getTranslation, getTranslationValue, media_path, showAnswers } = useCustomContext();
   // Banner bo'lsa dars u bilan ochiladi; "Savollarga o'tish" — savollar
   const [showBanner, setShowBanner] = useState(Boolean(banner));
   const closeBanner = useCallback(() => setShowBanner(false), []);
@@ -54,6 +54,8 @@ const OraliqLessonDetailComponent = ({ oraliqLessontest, banner = "", lessonTitl
   };
 
   const handleAnswerClick = (answerIndex) => {
+    // "Javoblar" yoqilgan — faqat ko'rish rejimi, variantlar bosilmaydi
+    if (showAnswers) return;
     // If question already answered, don't allow more clicks
     if (answeredQuestions[activeIndex] !== undefined) return;
 
@@ -69,6 +71,11 @@ const OraliqLessonDetailComponent = ({ oraliqLessontest, banner = "", lessonTitl
   };
 
   const getAnswerColor = (answer, answerIndex) => {
+    // "Javoblar" yoqilgan — to'g'ri javob yashil, qolganlari ko'k (tanlov hisobga olinmaydi)
+    if (showAnswers) {
+      return answer.is_true ? "#32a852" : "#1e40af";
+    }
+
     // If question not answered yet, show default blue
     if (!isQuestionAnswered()) {
       return "#1e40af";
@@ -169,7 +176,7 @@ const OraliqLessonDetailComponent = ({ oraliqLessontest, banner = "", lessonTitl
               currentItem.answers.map((answer, index) => (
                 <div
                   key={index}
-                  className={`mb-2 flex items-center border border-gray-400 ${isQuestionAnswered() ? 'cursor-default' : 'cursor-pointer hover:opacity-90'}`}
+                  className={`mb-2 flex items-center border border-gray-400 ${showAnswers || isQuestionAnswered() ? 'cursor-default' : 'cursor-pointer hover:opacity-90'}`}
                   onClick={() => handleAnswerClick(index)}
                 >
                   <span
