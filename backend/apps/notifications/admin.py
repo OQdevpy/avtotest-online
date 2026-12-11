@@ -17,9 +17,11 @@ def send_notification(modeladmin, request, queryset):
     """Foydalanuvchilar ro'yxatidan: tanlanganlarga xabar (+ push) yuborish."""
     form = SendPushForm(request.POST if request.POST.get("apply") else None)
     if form.is_bound and form.is_valid():
+        data = form.cleaned_data
         n = Notification.objects.create(
-            audience=Notification.Audience.SELECTED, push_status=Status.PENDING,
-            **form.cleaned_data,
+            audience=Notification.Audience.SELECTED,
+            push_status=Status.PENDING if data["via_push"] or data["via_toast"] else Status.NONE,
+            **data,
         )
         n.recipients.set(queryset)
         count = n.recipients.count()
@@ -65,15 +67,15 @@ class HasPushDeviceFilter(admin.SimpleListFilter):
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):
     form = NotificationAdminForm
-    list_display = ("title_uz", "kind", "audience_label", "is_active", "push_info", "created_at")
+    list_display = ("title_uz", "kind", "audience_label", "channels_label", "is_active", "push_info", "created_at")
     list_filter = ("kind", "audience", "is_active", "push_status")
     actions = ("resend_push",)
     readonly_fields = ("push_status", "push_sent", "push_failed", "pushed_at")
     search_fields = ("title_uz", "title_ru", "title_cry", "body_uz")
     autocomplete_fields = ("recipients",)
     fieldsets = (
-        (None, {"fields": ("kind", "is_active", "audience", "recipients", "send_push")}),
-        ("Bosilganda", {"fields": ("push_target", "target", "url"),
+        (None, {"fields": ("kind", "is_active", "audience", "recipients", "channels")}),
+        ("Bosilganda", {"fields": ("push_target", "target", "target_param", "url"),
                          "description": "Push va ilovadagi ro'yxat uchun alohida. Masalan: push → "
                                         "Bildirishnomalar (xabar ajratib ko'rsatiladi), ro'yxatda → "
                                         "PRO sahifasi."}),
@@ -83,16 +85,18 @@ class NotificationAdmin(admin.ModelAdmin):
         ("Push natijasi", {"fields": ("push_status", "push_sent", "push_failed", "pushed_at")}),
     )
 
-    def get_form(self, request, obj=None, **kwargs):
-        form = super().get_form(request, obj, **kwargs)
-        # Mavjud xabarni tahrirlashda push qayta ketmasin (buning uchun amal bor)
-        form.base_fields["send_push"].initial = obj is None
-        return form
-
     def save_model(self, request, obj, form, change):
-        if form.cleaned_data.get("send_push") and obj.push_status != Status.SENDING:
+        # Yangi xabar: push yoki toast tanlangan bo'lsa navbatga. Tahrirlashda qayta
+        # ketmaydi — buning uchun «Push'ni qayta yuborish» amali bor.
+        if not change and (obj.via_push or obj.via_toast):
             obj.push_status = Status.PENDING
         super().save_model(request, obj, form, change)
+
+    @admin.display(description="Usul")
+    def channels_label(self, obj):
+        parts = [name for name, on in (("push", obj.via_push), ("toast", obj.via_toast),
+                                       ("ro'yxat", obj.in_list)) if on]
+        return " + ".join(parts) or "—"
 
     @admin.display(description="Push")
     def push_info(self, obj):

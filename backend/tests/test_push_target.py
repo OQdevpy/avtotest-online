@@ -66,7 +66,7 @@ def test_admin_action_sets_target(client, django_user_model, settings, student):
     }
     client.force_login(django_user_model.objects.create_superuser("+998901119999", "Admin12345"))
     base = {"action": "send_notification", "_selected_action": [student.pk], "apply": "1",
-            "kind": "pro", "title_uz": "Chegirma"}
+            "kind": "pro", "title_uz": "Chegirma", "channels": ["push", "toast", "list"]}
     r = client.post("/admin/accounts/user/", {**base, "target": "url", "url": ""})
     assert r.status_code == 200 and r.context["form"].errors["url"]
     r = client.post("/admin/accounts/user/", {**base, "push_target": "url", "url": ""})

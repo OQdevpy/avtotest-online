@@ -54,7 +54,7 @@ def test_action_shows_confirmation(admin_client, people):
 
 def test_action_creates_pending_for_selected(admin_client, people):
     a, b, c = people
-    r = post_action(admin_client, [a, b], apply="1", kind="pro",
+    r = post_action(admin_client, [a, b], apply="1", kind="pro", channels=["push", "toast", "list"],
                     title_uz="Chegirma", title_ru="Скидка", title_cry="", body_uz="50%")
     assert r.status_code == 302
     n = Notification.objects.get()
@@ -73,7 +73,7 @@ def test_action_requires_title_uz(admin_client, people):
 
 def test_notification_admin_add_all_with_push_pending(admin_client):
     r = admin_client.post(NOTES + "add/", {
-        "kind": "info", "is_active": "on", "audience": "all", "send_push": "on",
+        "kind": "info", "is_active": "on", "audience": "all", "channels": ["push", "toast", "list"],
         "title_uz": "Yangilik", "title_ru": "", "title_cry": "",
         "body_uz": "", "body_ru": "", "body_cry": ""})
     assert r.status_code == 302, r.context["adminform"].form.errors
@@ -83,7 +83,7 @@ def test_notification_admin_add_all_with_push_pending(admin_client):
 
 def test_notification_admin_add_without_push(admin_client):
     admin_client.post(NOTES + "add/", {
-        "kind": "info", "is_active": "on", "audience": "all",
+        "kind": "info", "is_active": "on", "audience": "all", "channels": ["list"],
         "title_uz": "Jim", "title_ru": "", "title_cry": "",
         "body_uz": "", "body_ru": "", "body_cry": ""})
     assert Notification.objects.get().push_status == S.NONE
@@ -121,5 +121,5 @@ def test_select_across_uses_filters(admin_client, people, django_user_model):
     assert r.context["selected_count"] == 2 and r.context["select_across"]
     admin_client.post(USERS + "?push=yes", {
         "action": "send_notification", "_selected_action": [a.pk], "select_across": "1",
-        "apply": "1", "kind": "info", "title_uz": "Hammaga filtrdan"})
+        "apply": "1", "kind": "info", "title_uz": "Hammaga filtrdan", "channels": ["push"]})
     assert set(Notification.objects.get().recipients.all()) == {a, b}

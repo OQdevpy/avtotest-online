@@ -16,7 +16,7 @@ from .serializers import (
 
 def visible_to(user):
     """Hammaga yuborilganlar va shu foydalanuvchi tanlanganlar ichida bo'lganlari."""
-    return Notification.objects.filter(is_active=True).filter(
+    return Notification.objects.filter(is_active=True, in_list=True).filter(
         Q(audience=Notification.Audience.ALL) | Q(recipients=user)
     ).distinct()
 

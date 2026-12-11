@@ -61,6 +61,20 @@ def _send_multicast(tokens, title, body, data) -> list[tuple[bool, Exception | N
 
 
 def _send(messaging, tokens, title, body, data):
+    if data.get("push") == "0":
+        # Faqat toast: `notification` qismisiz (data-only) — telefon panelida
+        # chiqmaydi, ilova ochiq bo'lsa onMessage orqali tepada ko'rsatiladi.
+        message = messaging.MulticastMessage(
+            tokens=list(tokens),
+            data=data,
+            android=messaging.AndroidConfig(priority="high"),
+            apns=messaging.APNSConfig(
+                headers={"apns-push-type": "background", "apns-priority": "5"},
+                payload=messaging.APNSPayload(aps=messaging.Aps(content_available=True)),
+            ),
+        )
+        response = messaging.send_each_for_multicast(message, app=_firebase())
+        return [(r.success, r.exception) for r in response.responses]
     message = messaging.MulticastMessage(
         tokens=list(tokens),
         notification=messaging.Notification(title=title, body=body or None),
@@ -126,11 +140,16 @@ def deliver(notification: Notification) -> tuple[int, int]:
     for token, lang in target_devices(notification).values_list("token", "user__language"):
         by_lang[CLIENT_TO_DB.get(lang, DEFAULT_LANG)].append(token)
 
-    data = {"notification_id": str(notification.pk), "kind": notification.kind,
-            "screen": notification.push_target, "url": notification.url}
+    base = {"notification_id": str(notification.pk), "kind": notification.kind,
+            "screen": notification.push_target, "url": notification.url,
+            "param": notification.target_param,
+            "push": "1" if notification.via_push else "0",
+            "toast": "1" if notification.via_toast else "0"}
     for lang, tokens in by_lang.items():
         title = pick(notification, "title", lang)
         body = pick(notification, "body", lang)
+        # Data-only (faqat toast) xabarda matn faqat shu yerda keladi.
+        data = {**base, "title": title, "body": body or ""}
         for i in range(0, len(tokens), BATCH):
             chunk = tokens[i:i + BATCH]
             try:

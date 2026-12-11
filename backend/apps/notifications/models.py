@@ -35,9 +35,25 @@ class Notification(models.Model):
         HOME = "home", "Bosh sahifa"
         PRO = "pro", "PRO sahifasi"
         LESSONS = "lessons", "Darslar"
+        LESSON = "lesson", "Aniq dars (ID)"
         BILETLAR = "biletlar", "Biletlar"
+        TICKET = "ticket", "Aniq bilet (raqami)"
         EXAM = "exam", "Imtihon"
+        TOPICS = "topics", "Mavzular"
+        MISTAKES = "mistakes", "Xatolar"
+        SAVED = "saved", "Sevimlilar"
+        STATS = "stats", "Statistika"
+        PROFILE = "profile", "Profil"
+        RULES = "rules", "Qoidalar"
+        SIGNS = "signs", "Yo'l belgilari"
+        RULES_TEXT = "rules_text", "Yo'l harakati qoidalari (matn)"
+        CHEATS = "cheats", "Shpargalkalar"
+        POSTS = "posts", "Maqolalar"
+        POST = "post", "Aniq maqola (ID)"
         URL = "url", "Havola (sayt / Telegram)"
+
+    # Raqam/ID talab qiladigan joylar (target_param)
+    PARAM_TARGETS = ("lesson", "ticket", "post")
 
     class PushStatus(models.TextChoices):
         NONE = "none", "Yuborilmaydi"
@@ -69,6 +85,15 @@ class Notification(models.Model):
     )
     url = models.URLField("Havola", blank=True,
                           help_text="Faqat «Havola» tanlanganda (push yoki ro'yxat uchun).")
+    target_param = models.CharField(
+        "Raqam / ID", max_length=32, blank=True,
+        help_text="«Aniq dars» — dars ID, «Aniq bilet» — bilet raqami, «Aniq maqola» — maqola ID.",
+    )
+    # Yuborish usullari (admin'da multiselect): push — telefon panelida, toast —
+    # ilova ochiq bo'lsa tepada, ro'yxat — ilovadagi Bildirishnomalar ro'yxatida.
+    via_push = models.BooleanField("Push (telefon panelida)", default=True)
+    via_toast = models.BooleanField("Toast (ilova ochiq bo'lsa tepada)", default=True)
+    in_list = models.BooleanField("Bildirishnomalar ro'yxatida", default=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
@@ -91,10 +116,13 @@ class Notification(models.Model):
         return self.title_uz
 
     def clean(self):
-        if self.Target.URL in (self.target, self.push_target) and not self.url:
-            from django.core.exceptions import ValidationError
+        from django.core.exceptions import ValidationError
 
+        targets = (self.target, self.push_target)
+        if self.Target.URL in targets and not self.url:
             raise ValidationError({"url": "«Havola» uchun manzil kiriting."})
+        if any(t in self.PARAM_TARGETS for t in targets) and not (self.target_param or "").isdigit():
+            raise ValidationError({"target_param": "Tanlangan joy uchun raqam (ID) kiriting."})
 
     @property
     def is_broadcast(self) -> bool:
