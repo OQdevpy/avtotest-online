@@ -94,11 +94,18 @@ def _send(messaging, tokens, title, body, data):
 
 
 def _is_invalid_token(exc: Exception | None) -> bool:
-    """Token endi yaroqsiz (ilova o'chirilgan, boshqa loyiha, buzuq) — qurilmani o'chiramiz."""
+    """Token endi yaroqsiz (ilova o'chirilgan, boshqa loyiha, buzuq) — qurilmani o'chiramiz.
+
+    `InvalidArgumentError` faqat xato matnida token aytilganda token xatosi
+    ("The registration token is not a valid FCM registration token"). Boshqa
+    holatda bu xabarning o'zi noto'g'ri tuzilgani — bunda qurilmalarni o'chirish
+    hammaga yuborilgan bitta xato xabar bilan barcha qurilmalarni o'chirib yuborardi.
+    """
     from firebase_admin import exceptions, messaging
 
-    return isinstance(exc, (messaging.UnregisteredError, messaging.SenderIdMismatchError,
-                            exceptions.InvalidArgumentError))
+    if isinstance(exc, (messaging.UnregisteredError, messaging.SenderIdMismatchError)):
+        return True
+    return isinstance(exc, exceptions.InvalidArgumentError) and "token" in str(exc).lower()
 
 
 def _error_text(exc: Exception | None) -> str:

@@ -92,6 +92,28 @@ def test_invalid_token_deactivated(sent, django_user_model):
     assert PushDevice.objects.get(token="gone").last_error
 
 
+def test_real_fcm_bad_token_message_deactivates(sent, django_user_model):
+    u = user(django_user_model, "+998901000001")
+    device(u, "bad")
+    sent.fail["bad"] = exceptions.InvalidArgumentError(
+        "The registration token is not a valid FCM registration token")
+    assert push.deliver(note([u])) == (0, 1)
+    assert not PushDevice.objects.get(token="bad").is_active
+
+
+def test_message_format_error_keeps_all_devices(sent, django_user_model):
+    """Xabar noto'g'ri tuzilgan (token emas) — hammaga yuborilsa ham qurilmalar
+    o'chirilmasin; sababi last_error'da ko'rinadi."""
+    u = user(django_user_model, "+998901000001")
+    for t in ("a", "b", "c"):
+        device(u, t)
+        sent.fail[t] = exceptions.InvalidArgumentError(
+            "Invalid value at 'message.data[0].value' (TYPE_STRING), 5")
+    assert push.deliver(note([u])) == (0, 3)
+    assert PushDevice.objects.filter(is_active=True).count() == 3
+    assert "InvalidArgumentError" in PushDevice.objects.get(token="a").last_error
+
+
 def test_other_error_counts_failed_keeps_device(sent, django_user_model):
     u = user(django_user_model, "+998901000001")
     device(u, "busy")
