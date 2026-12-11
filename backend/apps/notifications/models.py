@@ -55,10 +55,20 @@ class Notification(models.Model):
         blank=True,
         verbose_name="Qabul qiluvchilar",
     )
-    target = models.CharField(
-        "Bosilganda", max_length=16, choices=Target.choices, default=Target.NOTIFICATIONS
+    # Ikki alohida joy: push bosilganda (masalan Bildirishnomalar — xabar ajratib
+    # ko'rsatiladi) va ilovadagi ro'yxatda bosilganda (masalan PRO / to'lov).
+    push_target = models.CharField(
+        "Push bosilganda", max_length=16, choices=Target.choices,
+        default=Target.NOTIFICATIONS,
+        help_text="Telefonga kelgan push bosilganda ochiladigan joy.",
     )
-    url = models.URLField("Havola", blank=True, help_text="Faqat «Havola» tanlanganda.")
+    target = models.CharField(
+        "Ro'yxatda bosilganda", max_length=16, choices=Target.choices,
+        default=Target.NOTIFICATIONS,
+        help_text="Ilovadagi Bildirishnomalar ro'yxatida shu xabar bosilganda ochiladigan joy.",
+    )
+    url = models.URLField("Havola", blank=True,
+                          help_text="Faqat «Havola» tanlanganda (push yoki ro'yxat uchun).")
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
@@ -81,7 +91,7 @@ class Notification(models.Model):
         return self.title_uz
 
     def clean(self):
-        if self.target == self.Target.URL and not self.url:
+        if self.Target.URL in (self.target, self.push_target) and not self.url:
             from django.core.exceptions import ValidationError
 
             raise ValidationError({"url": "«Havola» uchun manzil kiriting."})

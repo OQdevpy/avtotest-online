@@ -73,7 +73,10 @@ class NotificationAdmin(admin.ModelAdmin):
     autocomplete_fields = ("recipients",)
     fieldsets = (
         (None, {"fields": ("kind", "is_active", "audience", "recipients", "send_push")}),
-        ("Bosilganda", {"fields": ("target", "url")}),
+        ("Bosilganda", {"fields": ("push_target", "target", "url"),
+                         "description": "Push va ilovadagi ro'yxat uchun alohida. Masalan: push → "
+                                        "Bildirishnomalar (xabar ajratib ko'rsatiladi), ro'yxatda → "
+                                        "PRO sahifasi."}),
         ("Sarlavha", {"fields": ("title_uz", "title_ru", "title_cry")}),
         ("Matn", {"fields": ("body_uz", "body_ru", "body_cry"),
                   "description": "Har kimga o'z tilida boradi; bo'sh tillarga o'zbekchasi."}),

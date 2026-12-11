@@ -8,7 +8,9 @@ class SendPushForm(forms.Form):
 
     kind = forms.ChoiceField(label="Turi", choices=Notification.Kind.choices,
                              initial=Notification.Kind.INFO)
-    target = forms.ChoiceField(label="Bosilganda ochiladi", choices=Notification.Target.choices,
+    push_target = forms.ChoiceField(label="Push bosilganda", choices=Notification.Target.choices,
+                                    initial=Notification.Target.NOTIFICATIONS, required=False)
+    target = forms.ChoiceField(label="Ro'yxatda bosilganda", choices=Notification.Target.choices,
                                initial=Notification.Target.NOTIFICATIONS, required=False)
     url = forms.URLField(label="Havola", required=False,
                          help_text="Faqat «Havola» tanlanganda (masalan https://t.me/...).")
@@ -25,8 +27,9 @@ class SendPushForm(forms.Form):
 
     def clean(self):
         data = super().clean()
-        data["target"] = data.get("target") or Notification.Target.NOTIFICATIONS
-        if data["target"] == Notification.Target.URL and not data.get("url"):
+        for f in ("push_target", "target"):
+            data[f] = data.get(f) or Notification.Target.NOTIFICATIONS
+        if Notification.Target.URL in (data["push_target"], data["target"]) and not data.get("url"):
             self.add_error("url", "«Havola» uchun manzil kiriting.")
         return data
 
@@ -44,11 +47,15 @@ class NotificationAdminForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if "target" in self.fields:
-            self.fields["target"].required = False
+        for f in ("push_target", "target"):
+            if f in self.fields:
+                self.fields[f].required = False
 
     def clean_target(self):
         return self.cleaned_data.get("target") or Notification.Target.NOTIFICATIONS
+
+    def clean_push_target(self):
+        return self.cleaned_data.get("push_target") or Notification.Target.NOTIFICATIONS
 
     def clean(self):
         data = super().clean()

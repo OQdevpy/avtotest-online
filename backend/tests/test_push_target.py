@@ -1,4 +1,5 @@
-"""Bildirishnoma bosilganda qayerga kirishi: admin tanlaydi, push va ro'yxat API'da keladi."""
+"""Bildirishnoma bosilganda qayerga kirishi: admin ikkalasini alohida tanlaydi —
+push bosilganda (push_target, push data'da `screen`) va ro'yxatda bosilganda (target, API)."""
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -26,17 +27,28 @@ def test_default_target_is_notifications_list(sent, student):
     assert sent[0]["screen"] == "notifications" and sent[0]["url"] == ""
 
 
-def test_target_and_url_in_push_data(sent, student):
+def test_push_target_and_url_in_push_data(sent, student):
     PushDevice.objects.create(user=student, token="t", platform="android")
     n = Notification.objects.create(title_uz="X", push_status="pending",
-                                    target=T.URL, url="https://t.me/prava777")
+                                    push_target=T.URL, url="https://t.me/prava777")
     push.deliver(n)
     assert (sent[0]["screen"], sent[0]["url"]) == ("url", "https://t.me/prava777")
 
 
-def test_url_target_requires_url():
+def test_push_opens_list_while_list_tap_opens_pro(sent, student):
+    """Push → Bildirishnomalar (xabar id bilan), ro'yxatdan → PRO."""
+    PushDevice.objects.create(user=student, token="t", platform="android")
+    n = Notification.objects.create(title_uz="X", push_status="pending",
+                                    push_target=T.NOTIFICATIONS, target=T.PRO)
+    push.deliver(n)
+    assert sent[0]["screen"] == "notifications"
+    assert sent[0]["notification_id"] == str(n.pk)
+
+
+@pytest.mark.parametrize("field", ["target", "push_target"])
+def test_url_target_requires_url(field):
     with pytest.raises(ValidationError):
-        Notification(title_uz="X", target=T.URL, url="").full_clean()
+        Notification(title_uz="X", url="", **{field: T.URL}).full_clean()
 
 
 def test_list_api_returns_target(api, auth, student):
@@ -57,6 +69,10 @@ def test_admin_action_sets_target(client, django_user_model, settings, student):
             "kind": "pro", "title_uz": "Chegirma"}
     r = client.post("/admin/accounts/user/", {**base, "target": "url", "url": ""})
     assert r.status_code == 200 and r.context["form"].errors["url"]
-    r = client.post("/admin/accounts/user/", {**base, "target": "pro", "url": ""})
+    r = client.post("/admin/accounts/user/", {**base, "push_target": "url", "url": ""})
+    assert r.status_code == 200 and r.context["form"].errors["url"]
+    r = client.post("/admin/accounts/user/",
+                    {**base, "push_target": "notifications", "target": "pro", "url": ""})
     assert r.status_code == 302
-    assert Notification.objects.get().target == "pro"
+    n = Notification.objects.get()
+    assert (n.push_target, n.target) == ("notifications", "pro")
