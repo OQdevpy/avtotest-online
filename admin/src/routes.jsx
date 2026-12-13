@@ -8,6 +8,7 @@ import QuestionDetail from './pages/QuestionDetail';
 import BlitsPage from './pages/BlitsPage';
 import Posts from './pages/Posts';
 import Rules from './pages/Rules';
+import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import { useAuth } from './context/AuthContext';
 
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
           { path: 'blits', element: <BlitsPage /> },
           { path: 'posts', element: <Posts /> },
           { path: 'rules', element: <Rules /> },
+          { path: 'dashboard', element: <Dashboard /> },
         ],
       },
     ],
