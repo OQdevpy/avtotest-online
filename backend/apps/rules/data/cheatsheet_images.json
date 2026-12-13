@@ -1,0 +1,75 @@
+{
+ "_comment": "Shpargalka qatori (slug/bo'lim/qator, 0 dan) -> izoh rasmlari: sign:/marking: — mavjud belgi/chiziq rasmi, commons: — Wikimedia Commons fayli (yuklab olinadi).",
+ "map": {
+  "tezlik/0/0": [
+   "sign:5.22"
+  ],
+  "tezlik/0/1": [
+   "sign:5.22",
+   "sign:3.24"
+  ],
+  "tezlik/0/2": [
+   "sign:5.46",
+   "sign:1.21"
+  ],
+  "tezlik/0/3": [
+   "sign:5.38"
+  ],
+  "tezlik/1/0": [
+   "sign:5.23",
+   "sign:3.24"
+  ],
+  "toxtash/0/0": [
+   "sign:5.16.1",
+   "marking:1.14.1",
+   "sign:3.27"
+  ],
+  "toxtash/0/1": [
+   "sign:1.22",
+   "marking:1.15"
+  ],
+  "toxtash/0/2": [
+   "sign:5.12",
+   "marking:1.17"
+  ],
+  "toxtash/0/3": [
+   "sign:3.27"
+  ],
+  "toxtash/0/4": [
+   "sign:3.27"
+  ],
+  "toxtash/0/5": [
+   "marking:1.1"
+  ],
+  "toxtash/0/6": [
+   "sign:1.11.1",
+   "sign:1.12.1"
+  ],
+  "toxtash/1/0": [
+   "sign:1.1",
+   "sign:1.2",
+   "sign:3.28"
+  ],
+  "avariya-belgisi/0/0": [
+   "commons:Triangle de présignalisation.JPG"
+  ],
+  "avariya-belgisi/0/1": [
+   "commons:Triangle de présignalisation.JPG"
+  ],
+  "shatakka-olish/0/0": [
+   "commons:Heavy Duty 2 TON Car Towing Rope.jpg"
+  ],
+  "yuk-gabarit/1/0": [
+   "sign:3.14"
+  ],
+  "yuk-gabarit/1/1": [
+   "sign:3.13"
+  ],
+  "yuk-gabarit/1/2": [
+   "sign:3.15"
+  ],
+  "yuk-gabarit/1/3": [
+   "sign:3.15"
+  ]
+ }
+}

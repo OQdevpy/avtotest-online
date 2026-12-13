@@ -1,7 +1,7 @@
 // Qoidalar: yo'l belgilari, YHQ boblari/bandlari va shpargalkalarni to'liq boshqarish.
 // Matnlar CKEditor bilan (formatlash, matn ichida rasm, 🚦 belgi qo'yish).
 import { useEffect, useMemo, useState } from 'react';
-import { fetchJSON, postJSON, patchJSON, deleteResource, uploadFile } from '../services/api';
+import { fetchJSON, postJSON, patchJSON, deleteResource, uploadFile, mediaUrl } from '../services/api';
 import RichEditor, { RichView } from '../components/RichEditor';
 import LangTabs from '../components/LangTabs';
 import { inputCls } from '../components/formStyles';
@@ -303,6 +303,50 @@ function CheatsTab() {
   );
 }
 
+/** Qator izoh rasmlari: yuklangan rasm yoki mavjud belgi/chiziqqa havola (sign:5.16.1, marking:1.14.1).
+ *  Mobil ilovada qatorning o'ng tomonida ko'rinadi, bosilganda rasmlar surib ko'riladi. */
+function RowImages({ images, onChange }) {
+  const [busy, setBusy] = useState(false);
+  const list = images || [];
+  const add = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy(true);
+    try {
+      const r = await uploadFile('/manage/rules/cheatsheets/upload/', file);
+      onChange([...list, { src: r.src, credit: '' }]);
+    } catch (err) { alert(err.message); } finally { setBusy(false); }
+  };
+  const addRef = () => {
+    const v = (prompt("Belgi yoki chiziq: sign:5.16.1 yoki marking:1.14.1") || '').trim();
+    if (/^(sign|marking):[0-9.]+$/.test(v)) onChange([...list, v]);
+    else if (v) alert("Format: sign:5.16.1 yoki marking:1.14.1");
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-2 pl-1 -mt-1 mb-1">
+      {list.map((it, i) => {
+        const ref = typeof it === 'string' && /^(sign|marking):/.test(it);
+        const src = typeof it === 'string' ? it : it.src;
+        return (
+          <span key={i} className="relative inline-flex items-center gap-1 rounded bg-slate-800 border border-slate-600 pr-5">
+            {ref
+              ? <span className="px-2 py-1 text-xs">{it.startsWith('sign:') ? '🚦' : '〰️'} {it.split(':')[1]}</span>
+              : <img src={mediaUrl(src)} alt="" className="h-10 w-10 object-contain bg-white rounded-l" />}
+            <button onClick={() => onChange(list.filter((_, j) => j !== i))} title="Olib tashlash"
+              className="absolute right-0.5 top-0 text-xs text-slate-300 hover:text-white">✕</button>
+          </span>
+        );
+      })}
+      <label className={`px-2 py-1 rounded bg-slate-700 text-xs cursor-pointer ${busy ? 'opacity-50' : ''}`}>
+        {busy ? 'Yuklanmoqda…' : '＋ Rasm'}
+        <input type="file" accept="image/*" className="hidden" onChange={add} disabled={busy} />
+      </label>
+      <button onClick={addRef} className="px-2 py-1 rounded bg-slate-700 text-xs">＋ Belgi/chiziq</button>
+    </div>
+  );
+}
+
 function CheatEditor({ sheet, onSaved }) {
   const [s, setS] = useState(sheet);
   const [lang, setLang] = useState('uz');
@@ -352,7 +396,10 @@ function CheatEditor({ sheet, onSaved }) {
               <input className={inputCls} placeholder="Izoh" value={L3(r.label)[lang] || ''} onChange={(e) => upd(si, ri, 'label', e.target.value)} />
               <button onClick={() => setSecs((ss) => ss.map((x, i) => (i === si ? { ...x, rows: x.rows.filter((_, j) => j !== ri) } : x)))} className="px-2 rounded bg-slate-700">✕</button>
             </div>
-          ))}
+          )).flatMap((rowEl, ri) => [rowEl, (
+            <RowImages key={`img-${ri}`} images={(sec.rows || [])[ri]?.images}
+              onChange={(imgs) => setSecs((ss) => ss.map((x, i) => (i === si ? { ...x, rows: x.rows.map((r, j) => (j === ri ? { ...r, images: imgs } : r)) } : x)))} />
+          )])}
           <button onClick={() => setSecs((ss) => ss.map((x, i) => (i === si ? { ...x, rows: [...(x.rows || []), { value: '', unit: { uz: '', ru: '', cry: '' }, label: { uz: '', ru: '', cry: '' } }] } : x)))}
             className="self-start px-3 py-1 rounded bg-slate-700 text-xs">＋ Qator</button>
         </div>

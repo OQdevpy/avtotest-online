@@ -20,6 +20,9 @@ from rest_framework.response import Response
 from common.permissions import IsAdminRole
 
 from .models import CheatSheet, RoadSign, RuleChapter, RuleItem, SignGroup, SIGN_IMAGE_EXT
+from django.core.files.storage import default_storage
+
+from .cheat_images import ImageError, save_upload
 from .rich import clean_rich
 
 LANGS = ("uz", "ru", "cry")
@@ -163,3 +166,17 @@ class ItemViewSet(_Base):
 class CheatSheetViewSet(_Base):
     serializer_class = CheatSheetSerializer
     queryset = CheatSheet.objects.all().order_by("order", "id")
+
+    @extend_schema(request=None, responses={201: None})
+    @action(detail=False, methods=["post"], parser_classes=[MultiPartParser])
+    def upload(self, request):
+        """Qator uchun izoh rasmini yuklaydi: {"src": "cheats/..", "url": "https://.."}."""
+        file = request.data.get("file")
+        if not file:
+            raise ValidationError({"file": "Fayl yuborilmadi."})
+        try:
+            src = save_upload(file.read())
+        except ImageError as exc:
+            raise ValidationError({"file": str(exc)}) from exc
+        url = request.build_absolute_uri(default_storage.url(src))
+        return Response({"src": src, "url": url}, status=status.HTTP_201_CREATED)

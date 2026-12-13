@@ -3,6 +3,7 @@ from rest_framework import serializers
 from common.lang import DEFAULT_LANG, TranslatedField
 
 from .models import CheatSheet, MarkingGroup, RoadMarking, RoadSign, RuleChapter, RuleItem, SignGroup
+from .cheat_images import Resolver
 from .rich import render_rich
 
 
@@ -99,12 +100,13 @@ class CheatSheetSerializer(serializers.ModelSerializer):
 
     def get_sections(self, obj):
         lang = self.context.get("lang", DEFAULT_LANG)
+        resolver = self.context.setdefault("_cheat_images", Resolver(self.context.get("request"), lang))
         return [
             {
                 "title": _tr(sec.get("title"), lang),
                 "rows": [
                     {"value": r.get("value", ""), "unit": _tr(r.get("unit") or "", lang),
-                     "label": _tr(r.get("label"), lang)}
+                     "label": _tr(r.get("label"), lang), "images": resolver.resolve(r.get("images"))}
                     for r in sec.get("rows", [])
                 ],
             }
