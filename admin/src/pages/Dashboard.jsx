@@ -2,7 +2,10 @@
 // Grafiklar kutubxonasiz — SVG. Ranglar: dataviz palitrasi (qorong'i rejim),
 // #0f172a fonga nisbatan tekshirilgan: 1-ko'k, 2-to'q sariq, 3-yashil (barcha juftlar CVD ≥ 9).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { fetchJSON } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import CallList from './CallList';
 
 const C = {
   s1: '#3987e5', s2: '#d95926', s3: '#199e70',
@@ -340,7 +343,7 @@ function Heatmap({ grid }) {
 
 /* ---------- sahifa ---------- */
 
-export default function Dashboard() {
+function Overview() {
   const [days, setDays] = useState(30);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -528,6 +531,31 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/* ---------- tablar: Umumiy (faqat shef) · Foydalanuvchilar (shef va operator) ---------- */
+
+export default function Dashboard() {
+  const { isOperator } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const tab = isOperator ? 'users' : (params.get('tab') === 'users' ? 'users' : 'overview');
+  const tabs = isOperator ? [['users', '📞 Foydalanuvchilar']] : [['overview', '📊 Umumiy'], ['users', '📞 Foydalanuvchilar']];
+  return (
+    <div>
+      <div className="px-4 sm:px-8 pt-5 max-w-[1400px] mx-auto">
+        <div className="flex gap-1 border-b" style={{ borderColor: 'rgba(148,163,184,0.15)' }}>
+          {tabs.map(([key, label]) => (
+            <button key={key} onClick={() => setParams(key === 'overview' ? {} : { tab: key })}
+              className="px-4 py-2.5 text-sm font-semibold cursor-pointer -mb-px border-b-2 transition-colors"
+              style={tab === key ? { color: C.ink, borderColor: C.s1 } : { color: C.sub, borderColor: 'transparent' }}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {tab === 'users' ? <CallList /> : <Overview />}
     </div>
   );
 }

@@ -63,6 +63,8 @@ class User(AbstractBaseUser, PermissionsMixin):
         STUDENT = "student", "O'quvchi"
         TEACHER = "teacher", "O'qituvchi"
         ADMIN = "admin", "Shef"
+        # Admin panelda faqat qo'ng'iroq ro'yxatini (foydalanuvchilar, to'liq raqam) ko'radi.
+        OPERATOR = "operator", "Operator"
         # Ro'yxatdan o'tmagan, sinov muddatidagi mobil foydalanuvchi.
         GUEST = "guest", "Mehmon"
 

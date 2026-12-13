@@ -5,11 +5,12 @@ import {
 
 const AuthContext = createContext();
 
-// Panel faqat shef (admin roli) uchun; boshqa rol bilan kirgan sessiya yopiladi.
-const NOT_ADMIN = 'Bu panel faqat shef uchun.';
+// Panel shef (admin) va operator uchun; boshqa rol bilan kirgan sessiya yopiladi.
+// Operator faqat Dashboard → Foydalanuvchilar (qo'ng'iroq ro'yxati) ni ko'radi.
+const NOT_ADMIN = 'Bu panel faqat shef va operator uchun.';
 
 function isAdmin(user) {
-  return user?.role === 'admin';
+  return user?.role === 'admin' || user?.role === 'operator';
 }
 
 export function AuthProvider({ children }) {
@@ -55,7 +56,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loginWithTelegram, logout }}>
+    <AuthContext.Provider value={{ user, isOperator: user?.role === 'operator', loginWithTelegram, logout }}>
       {children}
     </AuthContext.Provider>
   );

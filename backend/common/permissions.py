@@ -37,3 +37,14 @@ class IsAdminRole(BasePermission):
     def has_permission(self, request, view) -> bool:
         user = request.user
         return bool(user and user.is_authenticated and user.is_content_admin)
+
+
+class IsOperatorOrAdmin(BasePermission):
+    """Qo'ng'iroq ro'yxati: operator yoki shef."""
+
+    message = "Bu bo'lim faqat operator va shef uchun."
+
+    def has_permission(self, request, view) -> bool:
+        user = request.user
+        return bool(user and user.is_authenticated
+                    and (user.role == user.Role.OPERATOR or user.is_content_admin))

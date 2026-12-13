@@ -13,11 +13,15 @@ import Login from './pages/Login';
 import { useAuth } from './context/AuthContext';
 
 function ProtectedRoute() {
-  const { user } = useAuth();
+  const { user, isOperator } = useAuth();
   const location = useLocation();
 
   if (!user) {
     return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+  // Operator faqat qo'ng'iroq ro'yxatini ko'radi
+  if (isOperator && location.pathname !== '/dashboard') {
+    return <Navigate to="/dashboard?tab=users" replace />;
   }
 
   return <Outlet />;

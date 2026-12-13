@@ -24,6 +24,7 @@ from drf_spectacular.views import (
 
 from common.tunnel import tunnel, tunnel_key
 from common.views import privacy_policy
+from apps.payments.calllist import CallListView
 from apps.payments.dashboard import DashboardView
 
 api_v1 = [
@@ -48,6 +49,7 @@ api_v1 = [
     path("manage/", include("apps.posts.manage_urls")),
     path("manage/rules/", include("apps.rules.manage_urls")),
     path("manage/dashboard/", DashboardView.as_view(), name="manage-dashboard"),
+    path("manage/call-list/", CallListView.as_view(), name="manage-call-list"),
 ]
 
 urlpatterns = [
