@@ -4,8 +4,10 @@ from rest_framework import generics
 
 from common.lang import LangSerializerContextMixin
 
-from .models import CheatSheet, RoadSign, RuleChapter, SignGroup
-from .serializers import CheatSheetSerializer, RuleChapterSerializer, SignGroupSerializer
+from .models import CheatSheet, MarkingGroup, RoadMarking, RoadSign, RuleChapter, SignGroup
+from .serializers import (
+    CheatSheetSerializer, MarkingGroupSerializer, RuleChapterSerializer, SignGroupSerializer,
+)
 
 LANG = OpenApiParameter("lang", str, description="uz | kr | ru")
 
@@ -20,6 +22,19 @@ class SignGroupListView(LangSerializerContextMixin, generics.ListAPIView):
     def get_queryset(self):
         return SignGroup.objects.prefetch_related(
             Prefetch("signs", queryset=RoadSign.objects.order_by("order", "id"))
+        ).order_by("order", "num")
+
+
+@extend_schema(tags=["rules"], parameters=[LANG])
+class MarkingGroupListView(LangSerializerContextMixin, generics.ListAPIView):
+    """Yo'l chiziqlari: guruhlar (yotiq / tik) va chiziqlar (rasm bo'lmasa image_url = null)."""
+
+    serializer_class = MarkingGroupSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        return MarkingGroup.objects.prefetch_related(
+            Prefetch("markings", queryset=RoadMarking.objects.order_by("order", "id"))
         ).order_by("order", "num")
 
 

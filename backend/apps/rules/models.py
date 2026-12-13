@@ -60,6 +60,54 @@ class RoadSign(models.Model):
         return f"{self.code} {self.name_uz}"
 
 
+class MarkingGroup(models.Model):
+    """Yo'l chiziqlari guruhi: 1 — yotiq, 2 — tik (YHQ, «Yo'l chiziqlari» qismi)."""
+
+    num = models.PositiveSmallIntegerField("Raqami", unique=True)
+    name_uz = models.CharField("Nomi (uz)", max_length=160)
+    name_ru = models.CharField("Nomi (ru)", max_length=160, blank=True)
+    name_cry = models.CharField("Nomi (кирилл)", max_length=160, blank=True)
+    intro_uz = models.TextField("Izoh (uz)", blank=True)
+    intro_ru = models.TextField("Izoh (ru)", blank=True)
+    intro_cry = models.TextField("Izoh (кирилл)", blank=True)
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ("order", "num")
+        verbose_name = "Chiziqlar guruhi"
+        verbose_name_plural = "Chiziqlar guruhlari"
+
+    def __str__(self):
+        return f"{self.num}. {self.name_uz}"
+
+
+class RoadMarking(models.Model):
+    """Yo'l chizig'i (masalan 1.1, 1.14.1). Kodi belgilar bilan to'qnashmasligi uchun alohida jadval."""
+
+    group = models.ForeignKey(MarkingGroup, on_delete=models.CASCADE, related_name="markings")
+    code = models.CharField("Raqami", max_length=16, unique=True, help_text="Masalan 1.1, 1.14.1")
+    name_uz = models.CharField("Nomi (uz)", max_length=255)
+    name_ru = models.CharField("Nomi (ru)", max_length=255, blank=True)
+    name_cry = models.CharField("Nomi (кирилл)", max_length=255, blank=True)
+    description_uz = models.TextField("Izoh (uz)", blank=True)
+    description_ru = models.TextField("Izoh (ru)", blank=True)
+    description_cry = models.TextField("Izoh (кирилл)", blank=True)
+    image = models.FileField("Rasm", upload_to="markings/", blank=True,
+                             validators=[FileExtensionValidator(SIGN_IMAGE_EXT)],
+                             help_text="SVG yoki PNG/WEBP — chiziq sxemasi.")
+    image_credit = models.CharField("Rasm manbai / muallif", max_length=255, blank=True)
+    order = models.PositiveIntegerField(default=0, db_index=True)
+    is_active = models.BooleanField("Faol", default=True)
+
+    class Meta:
+        ordering = ("order", "id")
+        verbose_name = "Yo'l chizig'i"
+        verbose_name_plural = "Yo'l chiziqlari"
+
+    def __str__(self):
+        return f"{self.code} {self.name_uz}"
+
+
 class RuleChapter(models.Model):
     num = models.PositiveSmallIntegerField("Bob", unique=True)
     # Kontent menejer yozgan sodda tushuntirish (HTML, belgi rasmlari bilan) — rasmiy

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import CheatSheet, RoadSign, RuleChapter, RuleItem, SignGroup
+from .models import CheatSheet, MarkingGroup, RoadMarking, RoadSign, RuleChapter, RuleItem, SignGroup
 
 
 class RoadSignInline(admin.TabularInline):
@@ -66,6 +66,17 @@ class RoadSignAdmin(admin.ModelAdmin):
         if not obj.image:
             return "Rasm yuklanmagan"
         return format_html('<img src="{}" style="height:140px;width:140px;object-fit:contain;background:#fff">', obj.image.url)
+
+
+@admin.register(MarkingGroup)
+class MarkingGroupAdmin(admin.ModelAdmin):
+    list_display = ("num", "name_uz", "order")
+    fields = ("num", "order", "name_uz", "name_ru", "name_cry", "intro_uz", "intro_ru", "intro_cry")
+
+
+@admin.register(RoadMarking)
+class RoadMarkingAdmin(RoadSignAdmin):
+    """Yo'l chiziqlari — belgilar admini bilan bir xil ko'rinish."""
 
 
 class RuleItemInline(admin.StackedInline):

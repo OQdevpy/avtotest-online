@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from common.lang import DEFAULT_LANG, TranslatedField
 
-from .models import CheatSheet, RoadSign, RuleChapter, RuleItem, SignGroup
+from .models import CheatSheet, MarkingGroup, RoadMarking, RoadSign, RuleChapter, RuleItem, SignGroup
 from .rich import render_rich
 
 
@@ -48,6 +48,26 @@ class SignGroupSerializer(serializers.ModelSerializer):
     def get_signs(self, obj):
         signs = [s for s in obj.signs.all() if s.is_active]
         return RoadSignSerializer(signs, many=True, context=self.context).data
+
+
+class RoadMarkingSerializer(RoadSignSerializer):
+    class Meta:
+        model = RoadMarking
+        fields = ("id", "code", "name", "description", "image_url", "image_credit")
+
+
+class MarkingGroupSerializer(serializers.ModelSerializer):
+    name = TranslatedField("name")
+    intro = RichField("intro")
+    markings = serializers.SerializerMethodField()
+
+    class Meta:
+        model = MarkingGroup
+        fields = ("id", "num", "name", "intro", "markings")
+
+    def get_markings(self, obj):
+        items = [m for m in obj.markings.all() if m.is_active]
+        return RoadMarkingSerializer(items, many=True, context=self.context).data
 
 
 class RuleItemSerializer(serializers.ModelSerializer):
