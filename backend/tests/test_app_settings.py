@@ -22,7 +22,13 @@ def test_config_defaults_match_current_behaviour(api, db):
     r = api.get("/api/v1/app/config/?platform=android")
     assert r.status_code == 200
     assert r.json() == {"guest_days": 3, "welcome_pro_days": 12, "paywall_after_signup": False,
-                        "locked_sections": ["topics", "exam", "hard"], "review_login": False}
+                        "locked_sections": ["topics", "exam", "hard"], "review_login": False,
+                        "winter_mode": False}
+
+
+def test_winter_mode_toggle(api, db):
+    AppSettings(winter_mode=True).save()
+    assert api.get("/api/v1/app/config/").json()["winter_mode"] is True
 
 
 def test_config_from_admin_values(api, db):

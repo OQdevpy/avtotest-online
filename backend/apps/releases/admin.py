@@ -54,7 +54,8 @@ class AppSettingsForm(forms.ModelForm):
 
     class Meta:
         model = AppSettings
-        fields = ("guest_days", "welcome_pro_days", "paywall_after_signup", "locked_sections")
+        fields = ("guest_days", "welcome_pro_days", "paywall_after_signup", "locked_sections",
+                  "winter_mode")
 
 
 def conversion_stats(days: int) -> dict:
@@ -87,6 +88,7 @@ class AppSettingsAdmin(admin.ModelAdmin):
         return (
             (None, {"fields": ("guest_days", "welcome_pro_days", "paywall_after_signup",
                                "locked_sections")}),
+            ("Bezak", {"fields": ("winter_mode",)}),
             ("Konversiya", {"fields": ("conversion",)}),
         )
 

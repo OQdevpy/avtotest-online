@@ -143,6 +143,11 @@ class AppSettings(models.Model):
         "PRO'siz yopiq bo'limlar", default=default_locked, blank=True,
         help_text="Belgilangan bo'limlar PRO'siz foydalanuvchiga qulf bilan ko'rinadi.",
     )
+    winter_mode = models.BooleanField(
+        "Qishki bezak", default=False,
+        help_text="Yoqilsa, ilovada qor yog'adi va logo qishki ko'rinishda bo'ladi. "
+                  "Yangi build kerak emas — ilova keyingi ochilishda oladi.",
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

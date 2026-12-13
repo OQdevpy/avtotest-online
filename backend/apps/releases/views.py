@@ -86,4 +86,5 @@ class AppConfigView(APIView):
             "paywall_after_signup": cfg.paywall_after_signup,
             "locked_sections": list(cfg.locked_sections or []),
             "review_login": AppRelease.review_mode_on(platform),
+            "winter_mode": cfg.winter_mode,
         })
