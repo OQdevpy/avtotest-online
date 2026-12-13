@@ -5,11 +5,13 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
+from . import avatar
 from .models import AccessCode, User, guest_phone
 from .serializers import (
     AccessCodeLoginSerializer,
@@ -132,6 +134,27 @@ class MeView(generics.RetrieveUpdateDestroyAPIView):
         # Hisob va unga bog'liq barcha ma'lumotlar (progress, xatolar, saqlangan
         # savollar, natijalar) FK cascade orqali o'chadi. Apple/Google talabi.
         instance.delete()
+
+
+@extend_schema(tags=["auth"])
+class AvatarView(APIView):
+    """Profil rasmi: POST (multipart `avatar`) — yuklash/almashtirish, DELETE — o'chirish."""
+
+    parser_classes = (MultiPartParser, FormParser)
+
+    def post(self, request):
+        upload = request.FILES.get("avatar")
+        if upload is None:
+            return Response({"avatar": ["Rasm yuboring."]}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            avatar.set_avatar(request.user, upload)
+        except avatar.AvatarError as exc:
+            return Response({"avatar": [str(exc)]}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(UserSerializer(request.user, context={"request": request}).data)
+
+    def delete(self, request):
+        avatar.clear_avatar(request.user)
+        return Response(UserSerializer(request.user, context={"request": request}).data)
 
 
 @extend_schema(tags=["auth"])

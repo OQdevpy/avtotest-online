@@ -36,4 +36,8 @@ def test_backfill_marks_former_guests():
     User = new.get_model("accounts", "User")
     marked = set(User.objects.filter(guest_converted_at__isnull=False).values_list("phone", flat=True))
     assert marked == {"+998901000001"}
-    migrate(("accounts", "0012_backfill_guest_converted_at"))
+    # Keyingi testlar uchun baza eng oxirgi holatga qaytadi (0012 da qolsa,
+    # keyin qo'shilgan migratsiyalar ustunlari yo'q bo'lib qoladi).
+    ex = MigrationExecutor(connection)
+    ex.loader.build_graph()
+    ex.migrate(ex.loader.graph.leaf_nodes())

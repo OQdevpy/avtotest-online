@@ -122,15 +122,28 @@ class UserSerializer(serializers.ModelSerializer):
     pro_color = serializers.SerializerMethodField()
     # Mehmonga — sinov tugash vaqti (ilova "… gacha" deb ko'rsatadi, "muddatsiz" emas)
     pro_until = serializers.SerializerMethodField()
+    avatar_url = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = (
-            "id", "phone", "full_name", "role", "language", "dark_theme",
+            "id", "phone", "full_name", "avatar_url", "role", "language", "dark_theme",
             "is_pro", "pro_until", "pro_active", "pro_tier", "pro_color", "initials", "date_joined",
         )
         # Rolni foydalanuvchi o'zi o'zgartira olmaydi — faqat shef (manage/users/).
         read_only_fields = ("id", "phone", "role", "is_pro", "pro_until", "date_joined")
+
+    def get_avatar_url(self, obj) -> str | None:
+        if not obj.avatar:
+            return None
+        request = self.context.get("request")
+        return request.build_absolute_uri(obj.avatar.url) if request else obj.avatar.url
+
+    def validate_full_name(self, value: str) -> str:
+        value = " ".join((value or "").split())
+        if not value:
+            raise serializers.ValidationError("Ism bo'sh bo'lmasin.")
+        return value
 
     def get_pro_tier(self, obj) -> int | None:
         return pro_tier(obj)

@@ -10,6 +10,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
+from .avatar import avatar_path
+
 PHONE_RE = re.compile(r"^\+998\d{9}$")
 
 
@@ -71,6 +73,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     phone = models.CharField(max_length=13, unique=True, db_index=True)
     full_name = models.CharField(max_length=120, blank=True)
+    avatar = models.ImageField("Profil rasmi", upload_to=avatar_path, blank=True)
     branch = models.ForeignKey(
         "billing.Branch", on_delete=models.SET_NULL, null=True, blank=True,
         related_name="users", verbose_name="Filial",

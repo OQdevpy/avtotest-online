@@ -16,5 +16,6 @@ urlpatterns = [
     path("devices/<int:pk>/", views.DeviceDeleteView.as_view(), name="device-delete"),
     path("token/verify/", TokenVerifyView.as_view(), name="token-verify"),
     path("me/", views.MeView.as_view(), name="me"),
+    path("me/avatar/", views.AvatarView.as_view(), name="me-avatar"),
     path("change-password/", views.UpdateRequiredView.as_view(), name="change-password"),
 ]
