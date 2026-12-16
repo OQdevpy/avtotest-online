@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { toNewLatin } from '../utils/newLatin';
 import { useCustomContext } from '../context/TestContext';
 import { getContentInfo, onContentInfo } from '../utils/dataLoader';
 
@@ -29,7 +30,7 @@ function UpdatedDate() {
     if (!text) return null;
     return (
         <div className="flex items-center h-10 px-3 text-white font-semibold whitespace-nowrap"
-            title={TITLE[lang] || TITLE.uz}>
+            title={lang === 'uzn' ? toNewLatin(TITLE.uz) : (TITLE[lang] || TITLE.uz)}>
             {text}
         </div>
     );
