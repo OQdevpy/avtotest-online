@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
-  claimTelegram, logout as apiLogout, fetchJSON, refreshAccessToken, clearTokens,
+  claimTelegram, panelLogin, logout as apiLogout, fetchJSON, refreshAccessToken, clearTokens,
 } from '../services/api';
 
 const AuthContext = createContext();
@@ -46,6 +46,17 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  /** Login (telefon) + parol bilan kirish. */
+  const loginWithPassword = async (login, password) => {
+    const data = await panelLogin(login, password);
+    if (!isAdmin(data.user)) {
+      await apiLogout();
+      throw new Error(NOT_ADMIN);
+    }
+    setUser(data.user);
+    return data;
+  };
+
   const logout = async () => {
     await apiLogout();
     setUser(null);
@@ -56,7 +67,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, isOperator: user?.role === 'operator', loginWithTelegram, logout }}>
+    <AuthContext.Provider value={{ user, isOperator: user?.role === 'operator', loginWithTelegram, loginWithPassword, logout }}>
       {children}
     </AuthContext.Provider>
   );

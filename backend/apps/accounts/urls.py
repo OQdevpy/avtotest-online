@@ -2,11 +2,14 @@ from django.urls import path
 from rest_framework_simplejwt.views import TokenVerifyView
 
 from . import views
+from .panel_login import PanelLoginView
 
 urlpatterns = [
     path("register/", views.UpdateRequiredView.as_view(), name="register"),
     # Faqat do'kon tekshiruvi hisobi; qolganlarga update_required (views.ReviewLoginView)
     path("login/", views.ReviewLoginView.as_view(), name="login"),
+    # Admin panel: telefon + parol (faqat shef va operator)
+    path("panel-login/", PanelLoginView.as_view(), name="panel-login"),
     path("guest/", views.GuestView.as_view(), name="guest"),
     path("login-code/", views.AccessCodeLoginView.as_view(), name="login-code"),
     path("social/", views.UpdateRequiredView.as_view(), name="social-login"),

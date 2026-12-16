@@ -132,6 +132,13 @@ export async function claimTelegram(token) {
   return data;
 }
 
+// --- Login (telefon) + parol bilan kirish — faqat shef va operator -----------
+export async function panelLogin(login, password) {
+  const data = await authPost('/auth/panel-login/', { login, password });
+  setTokens(data.tokens);
+  return data;
+}
+
 export async function logout() {
   const refresh = getRefreshToken();
   if (refresh) {
