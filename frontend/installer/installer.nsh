@@ -11,8 +11,12 @@
 ; versiya o'zgarganda storage'ni tozalaydi (main.cjs).
 !macro customInstall
   SetShellVarContext current
+  ; Avtomatik yangilanishda (--updated) tozalanmaydi: o'rnatuvchining o'zi
+  ; *-updater papkasidan ishlayapti, eski storage'ni esa main.cjs tozalaydi.
+  ${ifNot} ${isUpdated}
   RMDir /r "$APPDATA\Avto Quiz"
   RMDir /r "$APPDATA\avto-quiz"
   RMDir /r "$APPDATA\AvtoQuiz"
   RMDir /r "$LOCALAPPDATA\avto-quiz-updater"
+  ${endIf}
 !macroend

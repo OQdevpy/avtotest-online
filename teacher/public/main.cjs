@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { setupAutoUpdate } = require('./updater.cjs');
 
 // Kompyuter ID'si — kirish kodi faqat shu kompyuterda ishlashi uchun.
 // Windows'ning MachineGuid'i qayta o'rnatishda ham, yangi versiyada ham
@@ -142,6 +143,7 @@ app.whenReady().then(async () => {
     console.error('Storage tozalanmadi:', error);
   }
   createWindow();
+  setupAutoUpdate();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
