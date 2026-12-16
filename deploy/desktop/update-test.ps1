@@ -65,6 +65,13 @@ function ClickButton($name, $seconds) {
   return $false
 }
 
+trap {
+  Say "TO'XTADI: $_ ($($_.InvocationInfo.ScriptLineNumber)-qator)"
+  Shot 'xato'
+  if (Test-Path $UpdLog) { Copy-Item $UpdLog (Join-Path $Out 'updater.log'); Get-Content $UpdLog | Write-Host }
+  exit 1
+}
+
 $v1 = Get-ChildItem (Join-Path $Artifacts 'v1') -Filter '*.exe' | Select-Object -First 1
 $v1Ver = [regex]::Match($v1.Name, '(\d+\.\d+\.\d+)\.exe$').Groups[1].Value
 $v2Ver = [regex]::Match((Get-Content (Join-Path $Artifacts 'v2/latest.yml') -Raw), 'version:\s*(\S+)').Groups[1].Value
@@ -116,15 +123,22 @@ if ($Mode -ne 'offline') {
   Start-Process -FilePath (Join-Path $Ngx 'nginx.exe') -WorkingDirectory $Ngx -WindowStyle Hidden
   Start-Sleep 2
   $probe = Invoke-WebRequest "https://admin.prava777.uz/media/desktop/$Sub/latest.yml" -UseBasicParsing
-  Check ($probe.Content -match "version: $v2Ver") "server HTTPS orqali latest.yml beradi (sertifikat ishonchli)"
+  $body = if ($probe.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($probe.Content) } else { [string]$probe.Content }
+  Check ($body -match "version: $v2Ver") "server HTTPS orqali latest.yml beradi (sertifikat ishonchli)"
 }
 
 # --- v1 o'rnatish ---------------------------------------------------------
 Start-Process -FilePath $v1.FullName -ArgumentList '/S' -Wait
 $inst = Installed
-Check ($inst -and $inst.DisplayVersion -eq $v1Ver) "v1 o'rnatildi ($($inst.DisplayVersion)) -> $($inst.InstallLocation)"
-$Exe = Join-Path $inst.InstallLocation "$Product.exe"
-Check (Test-Path (Join-Path $inst.InstallLocation 'resources\app-update.yml')) "app-update.yml bor"
+# Registrda InstallLocation yo'q — papka uninstaller yo'lidan olinadi
+$InstDir = if ($inst.InstallLocation) { $inst.InstallLocation } else {
+  Split-Path ([regex]::Match([string]$inst.UninstallString, '"([^"]+)"').Groups[1].Value) }
+if (-not $InstDir -or -not (Test-Path $InstDir)) {
+  $InstDir = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter "$Product.exe" | Select-Object -First 1).DirectoryName }
+Check ($inst -and $inst.DisplayVersion -eq $v1Ver) "v1 o'rnatildi ($($inst.DisplayVersion)) -> $InstDir"
+$Exe = Join-Path $InstDir "$Product.exe"
+Check (Test-Path $Exe) "dastur fayli bor: $Exe"
+Check (Test-Path (Join-Path $InstDir 'resources\app-update.yml')) "app-update.yml bor"
 
 New-Item -ItemType Directory -Force $UserData | Out-Null
 Set-Content (Join-Path $UserData 'test-marker.txt') 'qolishi kerak'
