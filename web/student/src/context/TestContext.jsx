@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { toNewLatin } from '../utils/newLatin';
 
 // Barcha ma'lumot — yagona backend API'sidan (utils/dataLoader.js)
 import {
@@ -343,10 +344,14 @@ const ContextProvider = ({ children }) => {
         fetchTranslations();
     }, []);
     const getTranslation = (key) => {
-        return translations[key] ? translations[key][lang] : key;
+        const item = translations[key];
+        if (!item) return key;
+        // Yangi lotin — eski lotin matnidan avtomatik
+        return lang === 'uzn' ? (item.uzn ?? toNewLatin(item.uz)) : item[lang];
     };
 
     const getTranslationValue = (item, key) => {
+        if (lang === 'uzn') return toNewLatin(item?.[key + '_uz']);
         return lang == 'uz' ? item?.[key + '_uz'] : lang == 'cry' ? item?.[key + '_cry'] : item?.[key + '_ru']
     }
 
