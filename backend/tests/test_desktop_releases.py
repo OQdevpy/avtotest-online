@@ -18,6 +18,14 @@ def media(settings, tmp_path):
     return tmp_path
 
 
+@pytest.fixture
+def admin_user(admin_user):
+    """Desktop bo'limi faqat «can_manage_desktop» belgilangan shefga ochiq."""
+    admin_user.can_manage_desktop = True
+    admin_user.save(update_fields=["can_manage_desktop"])
+    return admin_user
+
+
 def fake_exe(size=3 * 1024 * 1024 + 7):
     return b"MZ" + bytes((i * 7) % 251 for i in range(size - 2))
 
@@ -108,3 +116,27 @@ def test_blockmap_saved_next_to_installer(api, auth, admin_user, media):
     bm2 = SimpleUploadedFile("x.blockmap", gzip.compress(b"{}"))
     assert client.post(BASE + "blockmap/", {"app": "student", "version": "9.9.9", "file": bm2},
                        format="multipart").status_code == 400
+
+
+def test_shef_without_checkbox_has_no_access(api, auth, django_user_model):
+    shef = django_user_model.objects.create_user(phone="+998901112233", role="admin")
+    client = auth(api, shef)
+    assert client.get(BASE).status_code == 403
+    assert upload(client, "student", "Avto Quiz Setup 2.1.7.exe", fake_exe()).status_code == 403
+    assert client.get("/api/v1/auth/me/").data["can_manage_desktop"] is False
+
+
+def test_checkbox_alone_is_not_enough_for_student(api, auth, student):
+    student.can_manage_desktop = True
+    student.save(update_fields=["can_manage_desktop"])
+    assert auth(api, student).get(BASE).status_code == 403
+
+
+def test_me_exposes_flag_and_user_cannot_set_it(api, auth, admin_user):
+    client = auth(api, admin_user)
+    assert client.get("/api/v1/auth/me/").data["can_manage_desktop"] is True
+    admin_user.can_manage_desktop = False
+    admin_user.save(update_fields=["can_manage_desktop"])
+    client.patch("/api/v1/auth/me/", {"can_manage_desktop": True}, format="json")
+    admin_user.refresh_from_db()
+    assert admin_user.can_manage_desktop is False

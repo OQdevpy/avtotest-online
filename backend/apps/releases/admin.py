@@ -135,6 +135,13 @@ class DesktopReleaseAdmin(admin.ModelAdmin):
         from .desktop import published_version
         return published_version(obj.app) == obj.version
 
+    # Ro'yxat ham faqat «Desktop versiyalarni boshqaradi» belgilanganlarga ko'rinadi
+    def has_module_permission(self, request):
+        return bool(getattr(request.user, "can_manage_desktop", False) and request.user.is_staff)
+
+    def has_view_permission(self, request, obj=None):
+        return self.has_module_permission(request)
+
     def has_add_permission(self, request):
         return False
 

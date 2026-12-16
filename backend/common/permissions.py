@@ -39,6 +39,17 @@ class IsAdminRole(BasePermission):
         return bool(user and user.is_authenticated and user.is_content_admin)
 
 
+class CanManageDesktop(BasePermission):
+    """Desktop versiyalar (exe yuklash): shef yoki superuser + «can_manage_desktop» belgisi."""
+
+    message = "Desktop versiyalar bo'limiga ruxsatingiz yo'q."
+
+    def has_permission(self, request, view) -> bool:
+        user = request.user
+        return bool(user and user.is_authenticated and user.is_content_admin
+                    and getattr(user, "can_manage_desktop", False))
+
+
 class IsOperatorOrAdmin(BasePermission):
     """Qo'ng'iroq ro'yxati: operator yoki shef."""
 

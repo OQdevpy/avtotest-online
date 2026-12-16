@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { desktopStatus, uploadDesktopRelease, uploadDesktopBlockmap, BACKEND_URL } from '../services/api';
 
 // Desktop ilovalar (Windows .exe) — yangi versiyani yuklash. O'rnatilgan
@@ -124,6 +125,20 @@ function AppCard({ row, onDone }) {
 }
 
 export default function Desktop() {
+  const { user } = useAuth();
+  if (!user?.can_manage_desktop) {
+    return (
+      <div className="max-w-xl mx-auto px-6 py-16 text-center text-slate-300">
+        <div className="text-5xl mb-4">🔒</div>
+        <div className="text-lg font-semibold text-white mb-2">Bu bo'limga ruxsatingiz yo'q</div>
+        Desktop versiyalarni faqat «Desktop versiyalarni boshqaradi» belgisi qo'yilgan foydalanuvchi yuklaydi.
+      </div>
+    );
+  }
+  return <DesktopPage />;
+}
+
+function DesktopPage() {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
   const load = () => desktopStatus().then(setRows).catch((e) => setError(e.message));

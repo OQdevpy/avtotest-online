@@ -108,6 +108,13 @@ class User(AbstractBaseUser, PermissionsMixin):
     # Eski avtotest bazasi qo'shilganda: bir xil id boshqa odamda bo'lgan hisoblar uchun.
     tokens_valid_after = models.DateTimeField(null=True, blank=True, editable=False)
 
+    # Admin paneldagi "Desktop versiyalar" bo'limi (exe yuklash) — faqat
+    # belgilangan odamlar (dasturchi) uchun; shef rolining o'zi yetmaydi.
+    can_manage_desktop = models.BooleanField(
+        "Desktop versiyalarni boshqaradi", default=False,
+        help_text="Admin paneldagi «Desktop versiyalar» bo'limini ko'radi va yangi .exe yuklay oladi.",
+    )
+
     # Null bo'lsa settings.MAX_DEVICES_PER_PLATFORM amal qiladi; to'ldirilgan
     # bo'lsa barcha platformalar uchun shu son ustun turadi.
     max_devices = models.PositiveSmallIntegerField(

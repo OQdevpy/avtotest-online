@@ -129,9 +129,11 @@ class UserSerializer(serializers.ModelSerializer):
         fields = (
             "id", "phone", "full_name", "avatar_url", "role", "language", "dark_theme",
             "is_pro", "pro_until", "pro_active", "pro_tier", "pro_color", "initials", "date_joined",
+            "can_manage_desktop",
         )
         # Rolni foydalanuvchi o'zi o'zgartira olmaydi — faqat shef (manage/users/).
-        read_only_fields = ("id", "phone", "role", "is_pro", "pro_until", "date_joined")
+        read_only_fields = ("id", "phone", "role", "is_pro", "pro_until", "date_joined",
+                            "can_manage_desktop")
 
     def get_avatar_url(self, obj) -> str | None:
         if not obj.avatar:

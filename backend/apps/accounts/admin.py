@@ -50,6 +50,9 @@ class UserAdmin(BaseUserAdmin):
         ("Sessiya", {"fields": ("max_devices",),
                      "description": "Bo'sh qoldirilsa platforma bo'yicha "
                                     "standart limit amal qiladi."}),
+        ("Desktop versiyalar", {"fields": ("can_manage_desktop",),
+                                "description": "Admin paneldagi «Desktop versiyalar» bo'limi "
+                                               "(dasturchi uchun). Shef rolining o'zi yetmaydi."}),
         ("Ruxsatlar", {"fields": ("is_active", "is_staff", "is_superuser",
                                   "groups", "user_permissions")}),
         ("Sanalar", {"fields": ("last_login", "date_joined", "guest_converted_at")}),

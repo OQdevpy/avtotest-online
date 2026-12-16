@@ -6,7 +6,7 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from common.permissions import IsAdminRole
+from common.permissions import CanManageDesktop
 
 from . import desktop
 
@@ -19,7 +19,7 @@ def _error(exc):
 class DesktopStatusView(APIView):
     """Har ilova uchun serverdagi versiya va yuklash tarixi."""
 
-    permission_classes = [IsAdminRole]
+    permission_classes = [CanManageDesktop]
 
     def get(self, request):
         return Response(desktop.status())
@@ -29,7 +29,7 @@ class DesktopStatusView(APIView):
 class DesktopUploadStartView(APIView):
     """`{app, file_name, size}` -> `{upload_id, version, chunk_size}`."""
 
-    permission_classes = [IsAdminRole]
+    permission_classes = [CanManageDesktop]
     parser_classes = [JSONParser]
 
     def post(self, request):
@@ -46,7 +46,7 @@ class DesktopUploadStartView(APIView):
 class DesktopUploadChunkView(APIView):
     """multipart `{offset, chunk}` — bo'laklar ketma-ket, 20 MB dan."""
 
-    permission_classes = [IsAdminRole]
+    permission_classes = [CanManageDesktop]
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request, upload_id):
@@ -64,7 +64,7 @@ class DesktopUploadChunkView(APIView):
 class DesktopUploadFinishView(APIView):
     """Faylni tekshirib e'lon qiladi: `latest.yml` yoziladi."""
 
-    permission_classes = [IsAdminRole]
+    permission_classes = [CanManageDesktop]
 
     def post(self, request, upload_id):
         try:
@@ -79,7 +79,7 @@ class DesktopUploadFinishView(APIView):
 class DesktopBlockmapView(APIView):
     """multipart `{app, version, file}` — yuklangan versiyaning `.blockmap` fayli."""
 
-    permission_classes = [IsAdminRole]
+    permission_classes = [CanManageDesktop]
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request):
