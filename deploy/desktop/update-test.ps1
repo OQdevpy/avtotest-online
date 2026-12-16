@@ -140,12 +140,18 @@ $Exe = Join-Path $InstDir "$Product.exe"
 Check (Test-Path $Exe) "dastur fayli bor: $Exe"
 Check (Test-Path (Join-Path $InstDir 'resources\app-update.yml')) "app-update.yml bor"
 
-New-Item -ItemType Directory -Force $UserData | Out-Null
-Set-Content (Join-Path $UserData 'test-marker.txt') 'qolishi kerak'
-
 Start-Process -FilePath $Exe
 Check (WaitFor 'ilova ishga tushdi' 30 { (AppProcs).Count -gt 0 }) "v1 ishga tushdi"
-Start-Sleep 8
+# Electron userData papkasini taxmin qilmaymiz: ilova yozgan app-version.txt dan topamiz
+$script:found = $null
+[void](WaitFor 'userData topildi' 30 {
+  $script:found = Get-ChildItem $env:APPDATA -Directory | ForEach-Object { Join-Path $_.FullName 'app-version.txt' } |
+    Where-Object { (Test-Path $_) -and ((Get-Content $_ -Raw).Trim() -eq $v1Ver) } | Select-Object -First 1
+  [bool]$script:found })
+if ($script:found) { $UserData = Split-Path $script:found; $UpdLog = Join-Path $UserData 'updater.log' }
+Check ([bool]$script:found) "ilova ma'lumotlari papkasi: $UserData"
+Set-Content (Join-Path $UserData 'test-marker.txt') 'qolishi kerak'
+Start-Sleep 5
 Shot '1-v1-ochildi'
 
 if ($Mode -eq 'offline') {
@@ -174,7 +180,7 @@ if ($Mode -eq 'offline') {
   if ($Mode -eq 'now') {
     Check (WaitFor 'ilova qayta ochildi' 60 { (AppProcs).Count -gt 0 }) "yangilangandan keyin ilova o'zi qayta ochildi"
     Start-Sleep 8
-    Check ((Get-Content (Join-Path $UserData 'app-version.txt') -ErrorAction SilentlyContinue) -eq $v2Ver) "ilova yangi versiyada ishlayapti (app-version.txt)"
+    Check (WaitFor 'app-version.txt = v2' 30 { ((Get-Content (Join-Path $UserData 'app-version.txt') -ErrorAction SilentlyContinue) -join '').Trim() -eq $v2Ver }) "ilova yangi versiyada ishlayapti (app-version.txt)"
   }
   Shot '4-yangilangan'
   Check (Test-Path (Join-Path $UserData 'test-marker.txt')) "AppData yangilanishda o'chirilmadi"
