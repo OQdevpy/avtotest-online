@@ -29,4 +29,4 @@ export function toNewLatin(text) {
 }
 
 // Til tugmalari: kod → ko‘rinadigan nom
-export const LANG_LABELS = { uz: 'UZ', uzn: 'UZ yangi', ru: 'RU', cry: 'CRY' };
+export const LANG_LABELS = { uz: 'UZ', uzn: 'ÖZ', ru: 'RU', cry: 'CRY' };
