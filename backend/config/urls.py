@@ -26,6 +26,7 @@ from common.tunnel import tunnel, tunnel_key
 from common.views import privacy_policy
 from apps.payments.calllist import CallListView
 from apps.payments.dashboard import DashboardView
+from apps.releases import desktop_views
 
 api_v1 = [
     # Web ilovalar uchun shifrlangan kanal (common/tunnel.py)
@@ -50,6 +51,15 @@ api_v1 = [
     path("manage/rules/", include("apps.rules.manage_urls")),
     path("manage/dashboard/", DashboardView.as_view(), name="manage-dashboard"),
     path("manage/call-list/", CallListView.as_view(), name="manage-call-list"),
+    path("manage/desktop/", desktop_views.DesktopStatusView.as_view(), name="manage-desktop"),
+    path("manage/desktop/blockmap/", desktop_views.DesktopBlockmapView.as_view(),
+         name="manage-desktop-blockmap"),
+    path("manage/desktop/uploads/", desktop_views.DesktopUploadStartView.as_view(),
+         name="manage-desktop-upload"),
+    path("manage/desktop/uploads/<str:upload_id>/chunk/", desktop_views.DesktopUploadChunkView.as_view(),
+         name="manage-desktop-chunk"),
+    path("manage/desktop/uploads/<str:upload_id>/finish/", desktop_views.DesktopUploadFinishView.as_view(),
+         name="manage-desktop-finish"),
 ]
 
 urlpatterns = [

@@ -7,7 +7,7 @@ from django.utils import timezone
 from apps.accounts.models import Device
 from django import forms
 
-from .models import AppRelease, AppSettings, Section, UserAppVersion
+from .models import AppRelease, AppSettings, DesktopRelease, Section, UserAppVersion
 
 ACTIVE_DAYS = 30
 
@@ -114,4 +114,29 @@ class AppSettingsAdmin(admin.ModelAdmin):
         return not AppSettings.objects.exists()
 
     def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(DesktopRelease)
+class DesktopReleaseAdmin(admin.ModelAdmin):
+    """Faqat ko'rish: .exe 50 MB dan katta, shuning uchun yuklash React admin'da
+    (api.prava777.uz → «Desktop versiyalar») bo'laklab qilinadi."""
+
+    list_display = ("app", "version", "file_name", "size_mb", "uploaded_by", "created_at", "is_current")
+    list_filter = ("app",)
+    readonly_fields = ("app", "version", "file_name", "size", "sha512", "uploaded_by", "created_at")
+
+    @admin.display(description="MB")
+    def size_mb(self, obj):
+        return f"{obj.size / 1024 / 1024:.1f}"
+
+    @admin.display(description="Serverda joriy", boolean=True)
+    def is_current(self, obj):
+        from .desktop import published_version
+        return published_version(obj.app) == obj.version
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
         return False

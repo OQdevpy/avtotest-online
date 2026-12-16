@@ -1,7 +1,7 @@
 {
   "name": "avto-teacher",
   "private": true,
-  "version": "2.2.4",
+  "version": "2.2.5",
   "type": "module",
   "main": "dist/main.cjs",
   "description": "O'qituvchi uchun avtomobil darslik dasturi",
@@ -19,15 +19,7 @@
     "electron:start": "wait-on tcp:5174 && electron ."
   },
   "dependencies": {
-    "crypto-js": "^4.2.0",
-    "electron-updater": "^6.3.9",
-    "pdf-viewer-reactjs": "^2.2.3",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-icons": "^5.2.1",
-    "react-router-dom": "^6.23.1",
-    "react-spinners": "^0.13.8",
-    "react-toastify": "^10.0.5"
+    "electron-updater": "^6.3.9"
   },
   "devDependencies": {
     "@types/react": "^18.2.66",
@@ -36,6 +28,7 @@
     "autoprefixer": "^10.4.19",
     "concurrently": "^8.2.2",
     "cross-env": "^7.0.3",
+    "crypto-js": "^4.2.0",
     "daisyui": "^4.11.1",
     "electron": "^31.6.0",
     "electron-builder": "^25.1.8",
@@ -44,7 +37,14 @@
     "eslint-plugin-react": "^7.34.1",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.6",
+    "pdf-viewer-reactjs": "^2.2.3",
     "postcss": "^8.4.38",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-icons": "^5.2.1",
+    "react-router-dom": "^6.23.1",
+    "react-spinners": "^0.13.8",
+    "react-toastify": "^10.0.5",
     "resedit": "^2.0.3",
     "tailwindcss": "^3.4.3",
     "vite": "^5.2.0",
@@ -95,6 +95,11 @@
         "provider": "generic",
         "url": "https://admin.prava777.uz/media/desktop/teacher/"
       }
-    ]
+    ],
+    "electronLanguages": [
+      "en-US",
+      "ru"
+    ],
+    "compression": "maximum"
   }
 }

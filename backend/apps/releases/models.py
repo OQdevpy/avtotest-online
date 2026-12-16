@@ -167,3 +167,35 @@ class AppSettings(models.Model):
     def current(cls) -> "AppSettings":
         obj = cls.objects.filter(pk=1).first()
         return obj if obj is not None else cls(pk=1)
+
+
+class DesktopApp(models.TextChoices):
+    STUDENT = "student", "O'quvchi — Avto Quiz"
+    TEACHER = "teacher", "O'qituvchi — Avto Teacher"
+
+
+class DesktopRelease(models.Model):
+    """Desktop (Windows) ilovaning serverga yuklangan versiyasi.
+
+    Fayl `media/desktop/<app>/` da turadi; eng oxirgisi uchun shu papkadagi
+    `latest.yml` yoziladi — o'rnatilgan ilovalar avtomatik yangilanishni shundan
+    oladi (`https://<domen>/media/desktop/<app>/latest.yml`).
+    """
+
+    app = models.CharField("Ilova", max_length=10, choices=DesktopApp.choices)
+    version = models.CharField("Versiya", max_length=20)
+    file_name = models.CharField("Fayl", max_length=200)
+    size = models.BigIntegerField("Hajmi (bayt)")
+    sha512 = models.CharField(max_length=100)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                    on_delete=models.SET_NULL, verbose_name="Yuklagan")
+    created_at = models.DateTimeField("Yuklangan", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Desktop versiya"
+        verbose_name_plural = "Desktop versiyalar"
+        ordering = ("-created_at",)
+        constraints = [models.UniqueConstraint(fields=("app", "version"), name="desktop_release_app_version")]
+
+    def __str__(self) -> str:
+        return f"{self.get_app_display()} {self.version}"
