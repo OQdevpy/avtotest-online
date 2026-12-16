@@ -1,6 +1,8 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useData } from '../context/DataContext';
+import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import PasswordModal from './PasswordModal';
 
 export default function Navbar({ actionsRef, titleRef }) {
   const { lang, setLang, t } = useData();
@@ -8,6 +10,7 @@ export default function Navbar({ actionsRef, titleRef }) {
   const navigate = useNavigate();
   const location = useLocation();
   const isHome = location.pathname === '/';
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogout = async () => {
     if (confirm("Chiqishni xohlaysizmi?")) {
@@ -65,6 +68,13 @@ export default function Navbar({ actionsRef, titleRef }) {
             <div className="text-[10px] text-blue-400 uppercase tracking-wider">{user.role || 'admin'}</div>
           </div>
           <button
+            onClick={() => setShowPassword(true)}
+            title="Login va parol bilan kirish uchun parol"
+            className="px-3 py-1.5 text-xs font-semibold border border-white/20 text-slate-300 rounded cursor-pointer hover:bg-white/10 transition-all"
+          >
+            🔑 Parol
+          </button>
+          <button
             onClick={handleLogout}
             title="Tizimdan chiqish"
             className="px-3 py-1.5 text-xs font-semibold border border-red-500/40 text-red-400 rounded cursor-pointer hover:bg-red-500/20 transition-all flex items-center gap-1"
@@ -73,6 +83,7 @@ export default function Navbar({ actionsRef, titleRef }) {
           </button>
         </div>
       )}
+      {showPassword && <PasswordModal onClose={() => setShowPassword(false)} />}
     </nav>
   );
 }

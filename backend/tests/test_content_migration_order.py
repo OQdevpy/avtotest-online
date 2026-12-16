@@ -21,13 +21,16 @@ def test_question_video_after_master_and_html_last():
     assert deps("0010_question_video") == {("content", "0013_ticketquestion_one_ticket")}
     assert deps("0014_question_explanation_html") == {("content", "0010_question_video")}
     loader = MigrationLoader(None, ignore_no_migrations=True)
-    assert loader.graph.leaf_nodes("content") == [("content", "0014_question_explanation_html")]
+    assert loader.graph.leaf_nodes("content") == [("content", "0015_korrektura_2026_12_17")]
+    assert deps("0015_korrektura_2026_12_17") == {("content", "0014_question_explanation_html")}
 
 
 def test_master_history_is_consistent():
     """Master bazasidagi holat (0010 yo'q, 0011–0013 bor) izchil hisoblanadi."""
     loader = MigrationLoader(None, ignore_no_migrations=True)
-    prava_only = {("content", "0010_question_video"), ("content", "0014_question_explanation_html")}
+    # 0015 — prava777 bazasi dumpi bo'yicha matn korrekturasi (faqat prava777)
+    prava_only = {("content", "0010_question_video"), ("content", "0014_question_explanation_html"),
+                  ("content", "0015_korrektura_2026_12_17")}
     applied = {k for k in loader.graph.nodes if k not in prava_only}
     for key in applied:
         for parent in loader.graph.node_map[key].parents:

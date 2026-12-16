@@ -139,6 +139,23 @@ export async function panelLogin(login, password) {
   return data;
 }
 
+// Panelga kirgan shef o'z parolini qo'yadi / almashtiradi
+export async function getPanelPassword() {
+  const res = await apiFetch('/auth/panel-password/');
+  if (!res.ok) throw new Error(`Xato: ${res.status}`);
+  return res.json();
+}
+
+export async function setPanelPassword(password, current) {
+  const res = await apiFetch('/auth/panel-password/', {
+    method: 'POST',
+    body: JSON.stringify(current ? { password, current } : { password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || `Xato: ${res.status}`);
+  return data;
+}
+
 export async function logout() {
   const refresh = getRefreshToken();
   if (refresh) {
