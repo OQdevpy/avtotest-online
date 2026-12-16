@@ -89,3 +89,46 @@ class PanelLoginView(APIView):
             return Response({"code": "device_limit", "detail": DEVICE_LIMIT_MESSAGE},
                             status=status.HTTP_403_FORBIDDEN)
         return Response({"user": UserSerializer(user).data, "tokens": tokens})
+
+
+PANEL_PASSWORD_MIN = 10
+
+
+@extend_schema(tags=["auth"])
+class PanelPasswordView(APIView):
+    """Panelga kirgan shef/operator o'z parolini qo'yadi yoki almashtiradi.
+
+    `GET` -> `{has_password}`. `POST {password, current?}` — parol allaqachon
+    bo'lsa `current` (joriy parol) ham kerak. Kamida 10 belgi.
+    """
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        if not can_use_panel(request.user):
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        return Response({"has_password": request.user.has_usable_password(),
+                         "login": request.user.phone})
+
+    def post(self, request):
+        from django.contrib.auth.password_validation import validate_password
+
+        user = request.user
+        if not can_use_panel(user):
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        password = str(request.data.get("password", ""))
+        if user.has_usable_password() and not user.check_password(str(request.data.get("current", ""))):
+            return Response({"code": "wrong_current", "detail": "Joriy parol noto'g'ri."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if len(password) < PANEL_PASSWORD_MIN:
+            return Response({"code": "too_short",
+                             "detail": f"Parol kamida {PANEL_PASSWORD_MIN} belgi bo'lsin."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        try:
+            validate_password(password, user)
+        except DjangoValidationError as exc:
+            return Response({"code": "weak", "detail": " ".join(exc.messages)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        user.set_password(password)
+        user.save(update_fields=["password"])
+        return Response({"has_password": True, "login": user.phone})

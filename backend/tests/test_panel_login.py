@@ -100,3 +100,48 @@ def test_command_refuses_student_and_short_password(student, admin_user, monkeyp
         call_command("panel_password", student.phone)
     with pytest.raises(CommandError, match="kamida 10"):
         call_command("panel_password", admin_user.phone)
+
+
+PW_URL = "/api/v1/auth/panel-password/"
+
+
+def bearer(api, user):
+    from apps.accounts.serializers import issue_tokens
+    access = issue_tokens(user, platform="web", label="t")["access"]
+    api.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
+    return api
+
+
+def test_admin_sets_first_password_from_panel(api, admin_user):
+    admin_user.set_unusable_password()
+    admin_user.save()
+    client = bearer(api, admin_user)
+    assert client.get(PW_URL).data["has_password"] is False
+    r = client.post(PW_URL, {"password": PANEL_PASSWORD}, format="json")
+    assert r.status_code == 200 and r.data["has_password"] is True
+    api.credentials()
+    admin_user.devices.all().delete()  # panel sessiyasi qurilma limitini egallamasin
+    assert login(api, admin_user.phone, PANEL_PASSWORD).status_code == 200
+
+
+def test_changing_password_requires_current(api, shef):
+    client = bearer(api, shef)
+    r = client.post(PW_URL, {"password": "Yangi-parol-2027"}, format="json")
+    assert r.status_code == 400 and r.data["code"] == "wrong_current"
+    r = client.post(PW_URL, {"password": "Yangi-parol-2027", "current": PANEL_PASSWORD}, format="json")
+    assert r.status_code == 200
+
+
+def test_short_password_rejected(api, admin_user):
+    admin_user.set_unusable_password()
+    admin_user.save()
+    r = bearer(api, admin_user).post(PW_URL, {"password": "qisqa"}, format="json")
+    assert r.status_code == 400 and r.data["code"] == "too_short"
+
+
+def test_student_cannot_use_panel_password(api, student):
+    assert bearer(api, student).post(PW_URL, {"password": PANEL_PASSWORD}, format="json").status_code == 403
+
+
+def test_anonymous_cannot_set_password(api):
+    assert api.post(PW_URL, {"password": PANEL_PASSWORD}, format="json").status_code == 401

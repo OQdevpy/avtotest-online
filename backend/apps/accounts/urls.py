@@ -2,7 +2,7 @@ from django.urls import path
 from rest_framework_simplejwt.views import TokenVerifyView
 
 from . import views
-from .panel_login import PanelLoginView
+from .panel_login import PanelLoginView, PanelPasswordView
 
 urlpatterns = [
     path("register/", views.UpdateRequiredView.as_view(), name="register"),
@@ -10,6 +10,7 @@ urlpatterns = [
     path("login/", views.ReviewLoginView.as_view(), name="login"),
     # Admin panel: telefon + parol (faqat shef va operator)
     path("panel-login/", PanelLoginView.as_view(), name="panel-login"),
+    path("panel-password/", PanelPasswordView.as_view(), name="panel-password"),
     path("guest/", views.GuestView.as_view(), name="guest"),
     path("login-code/", views.AccessCodeLoginView.as_view(), name="login-code"),
     path("social/", views.UpdateRequiredView.as_view(), name="social-login"),

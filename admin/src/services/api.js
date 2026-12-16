@@ -139,6 +139,73 @@ export async function panelLogin(login, password) {
   return data;
 }
 
+// Panelga kirgan shef o'z parolini qo'yadi / almashtiradi
+export async function getPanelPassword() {
+  const res = await apiFetch('/auth/panel-password/');
+  if (!res.ok) throw new Error(`Xato: ${res.status}`);
+  return res.json();
+}
+
+export async function setPanelPassword(password, current) {
+  const res = await apiFetch('/auth/panel-password/', {
+    method: 'POST',
+    body: JSON.stringify(current ? { password, current } : { password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || `Xato: ${res.status}`);
+  return data;
+}
+
+// --- Desktop ilova versiyalari: .exe ni bo'laklab yuklash (nginx 50 MB cheklovi) ---
+async function jsonOrThrow(res) {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || `Xato: ${res.status}`);
+  return data;
+}
+
+export async function desktopStatus() {
+  return jsonOrThrow(await apiFetch('/manage/desktop/'));
+}
+
+/** `onProgress(yuklangan, jami)`; oxirida serverda `latest.yml` yoziladi. */
+export async function uploadDesktopRelease(app, file, onProgress) {
+  const start = await jsonOrThrow(await apiFetch('/manage/desktop/uploads/', {
+    method: 'POST',
+    body: JSON.stringify({ app, file_name: file.name, size: file.size }),
+  }));
+  const step = start.chunk_size;
+  for (let offset = 0; offset < file.size; offset += step) {
+    const form = new FormData();
+    form.append('offset', String(offset));
+    form.append('chunk', file.slice(offset, offset + step), 'chunk');
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt += 1) {   // tarmoq uzilsa bo'lak qayta yuboriladi
+      try {
+        await jsonOrThrow(await apiFetch(`/manage/desktop/uploads/${start.upload_id}/chunk/`, {
+          method: 'POST', body: form,
+        }));
+        lastError = null;
+        break;
+      } catch (err) {
+        lastError = err;
+        if (/tartibi/.test(err.message)) break;
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+    }
+    if (lastError) throw lastError;
+    onProgress?.(Math.min(offset + step, file.size), file.size);
+  }
+  return jsonOrThrow(await apiFetch(`/manage/desktop/uploads/${start.upload_id}/finish/`, { method: 'POST' }));
+}
+
+export async function uploadDesktopBlockmap(app, version, file) {
+  const form = new FormData();
+  form.append('app', app);
+  form.append('version', version);
+  form.append('file', file, file.name);
+  return jsonOrThrow(await apiFetch('/manage/desktop/blockmap/', { method: 'POST', body: form }));
+}
+
 export async function logout() {
   const refresh = getRefreshToken();
   if (refresh) {
