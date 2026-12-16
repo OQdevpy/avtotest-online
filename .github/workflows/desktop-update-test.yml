@@ -1,0 +1,82 @@
+# Desktop ilovalarning avtomatik yangilanishini haqiqiy Windows'da sinash.
+# 1) Linux'da (serverdagi kabi wine'siz) v1 va v2 o'rnatuvchilari yig'iladi.
+# 2) Windows'da v1 o'rnatiladi, lokal "admin.prava777.uz" (nginx + HTTPS)
+#    dan v2 ga yangilanishi tekshiriladi: hozir / yopilganda / internetsiz.
+name: desktop-update-test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/hopeful-volta-zd93wt]
+    paths:
+      - .github/workflows/desktop-update-test.yml
+      - deploy/desktop/**
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [frontend, teacher]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+      - name: npm ci
+        working-directory: ${{ matrix.app }}
+        run: npm ci
+      - name: v1 (joriy versiya)
+        working-directory: ${{ matrix.app }}
+        run: |
+          npx vite build
+          node ../deploy/desktop/build-win.cjs .
+          out=$(node -p "require('./package.json').build.directories.output")
+          mkdir -p ../installers/v1 && cp "$out"/*.exe "$out"/*.blockmap ../installers/v1/
+          rm -rf "$out" dist
+      - name: v2 (patch +1, faqat sinov uchun)
+        working-directory: ${{ matrix.app }}
+        run: |
+          npm version patch --no-git-tag-version
+          npx vite build
+          node ../deploy/desktop/build-win.cjs .
+          out=$(node -p "require('./package.json').build.directories.output")
+          mkdir -p ../installers/v2 && cp "$out"/*.exe "$out"/*.blockmap "$out"/latest.yml ../installers/v2/
+          ls -la ../installers/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.app }}
+          path: installers
+          retention-days: 3
+          compression-level: 0
+
+  update-test:
+    needs: build
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [frontend, teacher]
+        mode: [now, quit, offline]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: deploy/desktop
+      - uses: actions/download-artifact@v4
+        with:
+          name: installers-${{ matrix.app }}
+          path: installers
+      - name: Yangilanish sinovi
+        shell: pwsh
+        run: ./deploy/desktop/update-test.ps1 -App ${{ matrix.app }} -Mode ${{ matrix.mode }} -Artifacts installers -Out results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.app }}-${{ matrix.mode }}
+          path: results
+          retention-days: 7
