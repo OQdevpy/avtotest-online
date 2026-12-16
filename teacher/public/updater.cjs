@@ -18,6 +18,7 @@ const FIRST_CHECK_DELAY_MS = 15 * 1000;
 function log(...parts) {
   try {
     const file = path.join(app.getPath('userData'), 'updater.log');
+    if (fs.existsSync(file) && fs.statSync(file).size > 512 * 1024) fs.renameSync(file, `${file}.old`);
     const line = `${new Date().toISOString()} ${parts.join(' ')}\n`;
     fs.appendFileSync(file, line);
   } catch {
@@ -46,7 +47,14 @@ function setupAutoUpdate() {
 
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.logger = null;
+  // electron-updater'ning o'z xabarlari ham (masalan, differensial yuklash
+  // qancha yuklagani yoki nega to'liq yuklashga o'tgani) shu log'ga yoziladi.
+  autoUpdater.logger = {
+    info: (msg) => log(String(msg)),
+    warn: (msg) => log('ogohlantirish:', String(msg)),
+    error: (msg) => log('xato:', String(msg)),
+    debug: () => {},
+  };
 
   let asked = false;
 
