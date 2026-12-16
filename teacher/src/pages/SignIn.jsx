@@ -1,12 +1,30 @@
-import { useAuth } from '../context/AuthContext';
+import { useEffect, useRef } from 'react';
+import { useAuth, savedCode } from '../context/AuthContext';
 import Logo from '../components/Logo';
 import { IoPhonePortraitOutline } from "react-icons/io5";
 import { TbPasswordMobilePhone } from "react-icons/tb";
 import { useNavigate } from 'react-router-dom';
 
 function SignIn() {
-    const { handleChange, handleSubmit,  password } = useAuth();
+    const { handleChange, handleSubmit, loginWithCode, setPassword, isLoggedin, password } = useAuth();
     const navigate = useNavigate();
+    const autoTried = useRef(false);
+
+    // Saqlangan kod bo'lsa — qayta yozdirmasdan o'zi kiradi (bir marta)
+    useEffect(() => {
+        if (autoTried.current) return;
+        autoTried.current = true;
+        if (isLoggedin) {
+            navigate('/', { replace: true });
+            return;
+        }
+        savedCode.load().then((code) => {
+            if (!code) return;
+            setPassword(code);
+            loginWithCode(code, (path) => navigate(path));
+        });
+    }, []);
+
     return (
         <div className='flex items-center justify-center h-screen container mx-auto'>
             <form
