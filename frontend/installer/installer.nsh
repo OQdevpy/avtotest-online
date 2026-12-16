@@ -17,6 +17,7 @@
   RMDir /r "$APPDATA\Avto Quiz"
   RMDir /r "$APPDATA\avto-quiz"
   RMDir /r "$APPDATA\AvtoQuiz"
-  RMDir /r "$LOCALAPPDATA\avto-quiz-updater"
+  ; installer.exe qoladi: keyingi yangilanish faqat o'zgargan qismni yuklaydi
+  RMDir /r "$LOCALAPPDATA\avto-quiz-updater\pending"
   ${endIf}
 !macroend

@@ -15,6 +15,7 @@
   ${ifNot} ${isUpdated}
   RMDir /r "$APPDATA\Avto Teacher"
   RMDir /r "$APPDATA\avto-teacher"
-  RMDir /r "$LOCALAPPDATA\avto-teacher-updater"
+  ; installer.exe qoladi: keyingi yangilanish faqat o'zgargan qismni yuklaydi
+  RMDir /r "$LOCALAPPDATA\avto-teacher-updater\pending"
   ${endIf}
 !macroend
