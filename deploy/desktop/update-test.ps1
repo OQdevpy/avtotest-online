@@ -7,6 +7,9 @@
 #    now     — dialogda "Hozir yangilash" bosiladi -> v2 o'rnatilib, ilova qayta ochiladi
 #    quit    — "Keyinroq", so'ng ilova yopiladi -> yopilganda v2 o'rnatiladi
 #    offline — server o'chiq: ilova yiqilmay ishlashi, log'da xato yozilishi
+#    Yuklangan baytlar nginx log'idan sanaladi: qo'lda o'rnatilgan v1 dan v2 ga
+#    birinchi yangilanish ham differensial (faqat o'zgargan bloklar) bo'lishi kerak.
+#    now rejimida serverga v3 qo'yilib, ikkinchi yangilanish ham o'lchanadi.
 # Har holatda AppData'dagi belgi-fayl yangilanishdan keyin qolishi tekshiriladi.
 param(
   [Parameter(Mandatory)] [ValidateSet('frontend', 'teacher')] [string] $App,
@@ -48,6 +51,15 @@ function WaitFor($what, $seconds, [scriptblock] $cond) {
   while ((Get-Date) -lt $deadline) { if (& $cond) { Say "$what ($([int]($seconds - ($deadline - (Get-Date)).TotalSeconds)) s)"; return $true }; Start-Sleep 1 }
   Say "kutish tugadi: $what"; return $false
 }
+# nginx access.log'dagi .exe so'rovlari: [so'rovlar, 206 (Range) so'rovlar, yuborilgan baytlar]
+function ExeTraffic($skip) {
+  $lines = @(Get-Content (Join-Path $Ngx 'logs\access.log') -ErrorAction SilentlyContinue | Select-Object -Skip $skip |
+    Where-Object { $_ -match '\.exe HTTP' })
+  $bytes = 0; foreach ($l in $lines) { $m = [regex]::Match($l, '" \d{3} (\d+) '); if ($m.Success) { $bytes += [long]$m.Groups[1].Value } }
+  @($lines.Count, @($lines | Where-Object { $_ -match '" 206 ' }).Count, $bytes)
+}
+function AccessLines() { @(Get-Content (Join-Path $Ngx 'logs\access.log') -ErrorAction SilentlyContinue).Count }
+function MB($b) { '{0:N1} MB' -f ($b / 1MB) }
 function LogText() { if (Test-Path $UpdLog) { Get-Content $UpdLog -Raw } else { '' } }
 function ClickButton($name, $seconds) {
   $cond = New-Object System.Windows.Automation.PropertyCondition(
@@ -75,7 +87,9 @@ trap {
 $v1 = Get-ChildItem (Join-Path $Artifacts 'v1') -Filter '*.exe' | Select-Object -First 1
 $v1Ver = [regex]::Match($v1.Name, '(\d+\.\d+\.\d+)\.exe$').Groups[1].Value
 $v2Ver = [regex]::Match((Get-Content (Join-Path $Artifacts 'v2/latest.yml') -Raw), 'version:\s*(\S+)').Groups[1].Value
-Say "$Product : v1=$v1Ver -> v2=$v2Ver, mode=$Mode"
+$v3Dir = Join-Path $Artifacts 'v3'
+$v3Ver = if (Test-Path "$v3Dir/latest.yml") { [regex]::Match((Get-Content "$v3Dir/latest.yml" -Raw), 'version:\s*(\S+)').Groups[1].Value } else { '' }
+Say "$Product : v1=$v1Ver -> v2=$v2Ver -> v3=$v3Ver, mode=$Mode"
 
 # --- server: hosts + sertifikat + nginx ------------------------------------
 $Srv = 'C:\updsrv'
@@ -184,10 +198,34 @@ if ($Mode -eq 'offline') {
   }
   Shot '4-yangilangan'
   Check (Test-Path (Join-Path $UserData 'test-marker.txt')) "AppData yangilanishda o'chirilmadi"
-  $acc = Get-Content (Join-Path $Ngx 'logs\access.log') -ErrorAction SilentlyContinue
-  $acc | Set-Content (Join-Path $Out 'nginx-access.log')
-  $diff = @($acc | Where-Object { $_ -match '\.exe HTTP' -and $_ -match ' 206 ' }).Count
-  Say "differensial (Range) so'rovlar: $diff"
+  $v2Size = (Get-Item (Get-ChildItem (Join-Path $Artifacts 'v2') -Filter '*.exe' | Select-Object -First 1).FullName).Length
+  $t1 = ExeTraffic 0
+  Say "1-yangilanish (v1 -> v2): $($t1[0]) so'rov, $($t1[1]) ta Range, yuklandi $(MB $t1[2]) / to'liq fayl $(MB $v2Size)"
+  Check ($t1[1] -gt 0 -and $t1[2] -lt $v2Size / 2) "1-yangilanish differensial (to'liq faylning yarmidan kam yuklandi)"
+
+  if ($Mode -eq 'now' -and $v3Ver) {
+    # --- ikkinchi yangilanish: serverga v3 qo'yiladi, ilova qayta ochiladi ---
+    foreach ($p in AppProcs) { if ($p.MainWindowHandle -ne 0) { [void]$p.CloseMainWindow() } }
+    [void](WaitFor 'ilova yopildi' 30 { (AppProcs).Count -eq 0 })
+    foreach ($p in AppProcs) { try { $p.Kill() } catch {} }
+    Copy-Item (Join-Path $v3Dir '*') $Media -Force
+    Get-ChildItem $Media | ForEach-Object { Say "server: $($_.Name) ($($_.Length))" }
+    $skip = AccessLines
+    Start-Process -FilePath $Exe
+    Check (WaitFor 'log: v3 yuklandi' 240 { (LogText) -match "yuklandi: $([regex]::Escape($v3Ver))" }) "v3 fonda yuklandi"
+    Start-Sleep 3
+    Shot '5-v3-dialog'
+    Check (ClickButton 'Hozir yangilash' 30) "v3: 'Hozir yangilash' bosildi"
+    Check (WaitFor 'v3 o''rnatildi' 240 { (Installed).DisplayVersion -eq $v3Ver }) "ikkinchi yangilanish o'rnatildi: $v3Ver"
+    Check (WaitFor 'app-version.txt = v3' 90 { ((Get-Content (Join-Path $UserData 'app-version.txt') -ErrorAction SilentlyContinue) -join '').Trim() -eq $v3Ver }) "ilova v3 da ishlayapti"
+    Shot '6-v3'
+    $v3Size = (Get-Item (Get-ChildItem $v3Dir -Filter '*.exe' | Select-Object -First 1).FullName).Length
+    $t2 = ExeTraffic $skip
+    Say "2-yangilanish (v2 -> v3): $($t2[0]) so'rov, $($t2[1]) ta Range, yuklandi $(MB $t2[2]) / to'liq fayl $(MB $v3Size)"
+    Check ($t2[1] -gt 0 -and $t2[2] -lt $v3Size / 2) "2-yangilanish differensial (to'liq faylning yarmidan kam yuklandi)"
+    Check (Test-Path (Join-Path $UserData 'test-marker.txt')) "AppData ikkinchi yangilanishda ham qoldi"
+  }
+  Get-Content (Join-Path $Ngx 'logs\access.log') -ErrorAction SilentlyContinue | Set-Content (Join-Path $Out 'nginx-access.log')
 }
 
 if (Test-Path $UpdLog) { Copy-Item $UpdLog (Join-Path $Out 'updater.log'); Say "--- updater.log ---"; Get-Content $UpdLog | Write-Host }

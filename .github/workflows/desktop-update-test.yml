@@ -47,6 +47,15 @@ jobs:
           node ../deploy/desktop/build-win.cjs .
           out=$(node -p "require('./package.json').build.directories.output")
           mkdir -p ../installers/v2 && cp "$out"/*.exe "$out"/*.blockmap "$out"/latest.yml ../installers/v2/
+          rm -rf "$out" dist
+      - name: v3 (yana patch +1 — ikkinchi yangilanish differensialligini o'lchash uchun)
+        working-directory: ${{ matrix.app }}
+        run: |
+          npm version patch --no-git-tag-version
+          npx vite build
+          node ../deploy/desktop/build-win.cjs .
+          out=$(node -p "require('./package.json').build.directories.output")
+          mkdir -p ../installers/v3 && cp "$out"/*.exe "$out"/*.blockmap "$out"/latest.yml ../installers/v3/
           ls -la ../installers/*
       - uses: actions/upload-artifact@v4
         with:
