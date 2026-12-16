@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
+import { PREVIEW_NOTICE } from '../utils/newLatin';
 
 export default function Sections() {
-  const { sections, updateSection, addSection, deleteSection, getVal, t, lang } = useData();
+  const { sections, updateSection, addSection, deleteSection, getVal, t, editLang: lang, isPreview } = useData();
   const navigate = useNavigate();
   const [editingId, setEditingId] = useState(null);
   const [editValues, setEditValues] = useState({});
 
   const startEdit = (section) => {
+    if (isPreview) { alert(PREVIEW_NOTICE); return; }
     setEditingId(section.id);
     setEditValues({ name_uz: section.name_uz, name_ru: section.name_ru, name_cry: section.name_cry });
   };

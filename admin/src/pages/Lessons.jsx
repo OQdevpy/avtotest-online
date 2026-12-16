@@ -4,6 +4,7 @@ import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from 
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useData } from '../context/DataContext';
+import { PREVIEW_NOTICE } from '../utils/newLatin';
 import { mediaUrl } from '../services/api';
 
 // Sudrab tartiblash uchun dars elementi
@@ -113,7 +114,7 @@ function SortableLessonItem({ lesson, isEditing, editValues, setEditValues, lang
 export default function Lessons() {
   const { sectionId } = useParams();
   const sid = Number(sectionId);
-  const { sections, getLessonsBySection, updateLesson, addLesson, deleteLesson, reorderLessons, moveLesson, uploadLessonBanner, removeLessonBanner, getVal, t, lang } = useData();
+  const { sections, getLessonsBySection, updateLesson, addLesson, deleteLesson, reorderLessons, moveLesson, uploadLessonBanner, removeLessonBanner, getVal, t, editLang: lang, isPreview } = useData();
   const navigate = useNavigate();
   const [editingId, setEditingId] = useState(null);
   const [editValues, setEditValues] = useState({});
@@ -129,6 +130,7 @@ export default function Lessons() {
   const lessons = getLessonsBySection(sid);
 
   const startEdit = (lesson) => {
+    if (isPreview) { alert(PREVIEW_NOTICE); return; }
     setEditingId(lesson.id);
     setEditValues({ name_uz: lesson.name_uz, name_ru: lesson.name_ru, name_cry: lesson.name_cry });
   };

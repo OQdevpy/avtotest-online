@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect } from 'rea
 import JSZip from 'jszip';
 import { fetchJSON, postJSON, patchJSON, deleteResource, uploadFile, mediaUrl } from '../services/api';
 import { useAuth } from './AuthContext';
+import { toNewLatin, toNewLatinHtml, PREVIEW_LANG } from '../utils/newLatin';
 
 const DataContext = createContext(null);
 
@@ -112,16 +113,34 @@ export function DataProvider({ children }) {
     }
   }, [user, loadData]);
 
-  const t = useCallback((key) => translations[lang]?.[key] || key, [lang]);
+  // ÖZ (yangi lotin) — faqat ko'rish: matnlar UZ maydonlaridan o'giriladi,
+  // tahrirlash esa doim haqiqiy maydonlarga (editLang) yoziladi.
+  const isPreview = lang === PREVIEW_LANG;
+  const editLang = isPreview ? 'uz' : lang;
+
+  const t = useCallback((key) => (lang === PREVIEW_LANG
+    ? toNewLatin(translations.uz?.[key] || key)
+    : translations[lang]?.[key] || key), [lang]);
 
   // Maydon nomlari backendda: question/answer uchun text, boshqalar uchun name
   const getVal = useCallback((obj, field) => {
     if (!obj) return '';
-    const suffix = `_${lang}`;
+    const preview = lang === PREVIEW_LANG;
+    const suffix = preview ? '_uz' : `_${lang}`;
+    let value;
     if (obj['text' + suffix] !== undefined && (field === 'question' || field === 'answer' || field === 'text')) {
-      return obj['text' + suffix];
+      value = obj['text' + suffix];
+    } else {
+      value = obj[field + suffix] || obj[field + '_uz'] || '';
     }
-    return obj[field + suffix] || obj[field + '_uz'] || '';
+    return preview ? toNewLatin(value) : value;
+  }, [lang]);
+
+  // Formatlangan (HTML) maydon: ÖZ da faqat matn qismi o'giriladi
+  const getHtml = useCallback((obj, field) => {
+    if (!obj) return '';
+    if (lang === PREVIEW_LANG) return toNewLatinHtml(obj[`${field}_uz`] || '');
+    return obj[`${field}_${lang}`] || '';
   }, [lang]);
 
   // ── Section CRUD ──
@@ -551,7 +570,7 @@ export function DataProvider({ children }) {
 
   const value = {
     sections, lessons, questions, answers, blits, loading,
-    lang, setLang, t, getVal,
+    lang, setLang, t, getVal, getHtml, isPreview, editLang,
     loadData,
     updateSection, addSection, deleteSection,
     getLessonsBySection, updateLesson, addLesson, deleteLesson, reorderLessons, moveLesson,

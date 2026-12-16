@@ -4,6 +4,7 @@ import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from 
 import { SortableContext, useSortable, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useData } from '../context/DataContext';
+import { PREVIEW_NOTICE } from '../utils/newLatin';
 import QuestionPickerModal from '../components/QuestionPickerModal';
 import { mediaUrl } from '../services/api';
 
@@ -39,7 +40,7 @@ export default function BlitsPage() {
     blits, sections, lessons, questions,
     updateBlits, addBlits, deleteBlits,
     getQuestionById, getAnswersByQuestion,
-    getVal, t, lang,
+    getVal, t, editLang: lang, isPreview,
   } = useData();
 
   const blitsList = Array.isArray(blits) ? blits : [];
@@ -94,6 +95,7 @@ export default function BlitsPage() {
   };
 
   const startEditName = (b) => {
+    if (isPreview) { alert(PREVIEW_NOTICE); return; }
     setEditingNameId(b.id);
     setEditName({ name_uz: b.name_uz, name_ru: b.name_ru, name_cry: b.name_cry });
   };

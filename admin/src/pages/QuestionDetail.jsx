@@ -9,6 +9,7 @@ import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from 
 import { SortableContext, useSortable, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useData } from '../context/DataContext';
+import { PREVIEW_NOTICE } from '../utils/newLatin';
 import ImagePreview from '../components/ImagePreview';
 import QuestionVideo from '../components/QuestionVideo';
 import { mediaUrl, BACKEND_URL } from '../services/api';
@@ -203,7 +204,7 @@ export default function QuestionDetail() {
     updateQuestion, addQuestion, deleteQuestion, reorderQuestions,
     updateAnswer, addAnswer, deleteAnswer,
     uploadQuestionImage, uploadExplanationImage, uploadQuestionVideo,
-    getVal, t, lang,
+    getVal, getHtml, t, editLang: lang, isPreview,
   } = useData();
 
   const section = sections.find(s => s.id === sid);
@@ -276,6 +277,7 @@ export default function QuestionDetail() {
   // Tahrirlashni boshlash
   const startEdit = () => {
     if (!currentQ) return;
+    if (isPreview) { alert(PREVIEW_NOTICE); return; }
     setEditQ({
       text_uz: currentQ.text_uz,
       text_ru: currentQ.text_ru,
@@ -731,13 +733,13 @@ export default function QuestionDetail() {
                 />
               </div>
             ) : (
-              (currentQ[`explanation_html_${lang}`] || getVal(currentQ, 'explanation')) && (
+              (getHtml(currentQ, 'explanation_html') || getVal(currentQ, 'explanation')) && (
                 <div className="mt-3 p-3 rounded-lg bg-amber-950/20 border border-amber-500/30">
                   <div className="text-xs font-semibold text-amber-400 mb-1 flex items-center gap-1">
                     💡 Izoh matni:
                   </div>
-                  {currentQ[`explanation_html_${lang}`] ? (
-                    <RichView html={currentQ[`explanation_html_${lang}`]} mediaBase={BACKEND_URL} />
+                  {getHtml(currentQ, 'explanation_html') ? (
+                    <RichView html={getHtml(currentQ, 'explanation_html')} mediaBase={BACKEND_URL} />
                   ) : (
                     <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">
                       {getVal(currentQ, 'explanation')}

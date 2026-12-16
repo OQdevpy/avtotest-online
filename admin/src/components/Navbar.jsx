@@ -36,15 +36,16 @@ export default function Navbar({ actionsRef, titleRef }) {
       </div>
 
       <div className="flex gap-1.5 shrink-0">
-        {['uz', 'ru', 'cry'].map(l => (
+        {['uz', 'uzn', 'ru', 'cry'].map(l => (
           <button key={l} onClick={() => setLang(l)}
             className={`px-4 py-1.5 text-sm font-semibold border cursor-pointer transition-all ${
               lang === l
                 ? 'text-blue-400 border-blue-500'
                 : 'text-slate-400 border-white/20 hover:bg-white/5'
             }`}
+            title={l === 'uzn' ? "Yangi lotin yozuvi — faqat ko'rish" : undefined}
             style={lang === l ? { background: 'rgba(59,130,246,0.15)' } : { background: 'transparent' }}>
-            {l.toUpperCase()}
+            {l === 'uzn' ? 'ÖZ' : l.toUpperCase()}
           </button>
         ))}
       </div>
