@@ -268,8 +268,8 @@ const SolveQuizComponent = ({ data, initialMinutes = 25, showExplanation = true,
       </div>
 
       <h2
-        className=" font-bold text-white  bg-blue-900/30 flex justify-center items-center p-1 w-full"
-        style={{ fontSize: "20px" }}
+        className="font-bold text-white bg-[#021528]/90 border border-gray-500 flex justify-center items-center p-1 w-full"
+        style={{ fontSize: "20px", boxShadow: "inset 0 0 0 1px #000" }}
       >
         {getTranslationValue(variant[activeIndex], "question")}
       </h2>

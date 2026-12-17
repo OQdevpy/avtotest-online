@@ -94,7 +94,7 @@ const OraliqLessonDetailComponent = ({ oraliqLessontest }) => {
             </button>
           </div>
         </div>
-        <h2 className=" font-bold text-white  bg-blue-900/30 flex justify-center items-center" style={{ fontSize: '19px', }}>
+        <h2 className="font-bold text-white bg-[#021528]/90 border border-gray-400 flex justify-center items-center p-1 w-full" style={{ fontSize: '19px', boxShadow: 'inset 0 0 0 1px #000' }}>
           {getTranslationValue(currentItem, "question")}
         </h2>
       </div>
