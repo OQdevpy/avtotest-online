@@ -82,3 +82,20 @@ def test_manage_rules_edit_rich_and_sign_image_in_text(api, admin_user, student,
     c11 = next(c for c in chapters if c["num"] == 11)
     assert 'data-sign="3.1"' in c11["guide"] and 'src="http://testserver/' in c11["guide"]
     assert c11["items"][0]["num"] == RuleItem.objects.get(id=items[-1]).num
+
+
+def test_sign_image_reupload_changes_url_and_removes_old_file(api, admin_user, auth, settings, tmp_path):
+    """Rasm almashtirilsa manzil yangi bo'ladi (kesh eski rasmni ko'rsatmasin), eski fayl o'chadi."""
+    settings.MEDIA_ROOT = tmp_path
+    auth(api, admin_user)
+    sign = RoadSign.objects.get(code="3.1")
+    url = f"/api/v1/manage/rules/signs/{sign.id}/image/"
+    first = api.post(url, {"file": SimpleUploadedFile("a.png", png(), "image/png"), "credit": "Men"}).json()
+    sign.refresh_from_db()
+    old_path = sign.image.path
+    second = api.post(url, {"file": SimpleUploadedFile("a.png", png(20, 20), "image/png")}).json()
+    sign.refresh_from_db()
+    assert first["image_url"] != second["image_url"]
+    assert sign.image.name.startswith("signs/3.1-") and sign.image.name.endswith(".png")
+    assert not (tmp_path / old_path).exists() and (tmp_path / sign.image.name).exists()
+    assert api.delete(url).json()["image_url"] is None

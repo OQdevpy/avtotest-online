@@ -1,8 +1,9 @@
 // Qoidalar: yo'l belgilari, YHQ boblari/bandlari va shpargalkalarni to'liq boshqarish.
 // Matnlar CKEditor bilan (formatlash, matn ichida rasm, 🚦 belgi qo'yish).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchJSON, postJSON, patchJSON, deleteResource, uploadFile, mediaUrl } from '../services/api';
 import RichEditor, { RichView } from '../components/RichEditor';
+import { firstImageFile, refreshSigns, uploadSignImage } from '../utils/signs';
 import LangTabs from '../components/LangTabs';
 import { inputCls } from '../components/formStyles';
 
@@ -40,6 +41,9 @@ function Msg({ text }) {
 
 /* ───────────────────────── Belgilar ───────────────────────── */
 
+const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+const imageFields = (res) => ({ image: res.image, image_url: res.image_url, image_credit: res.image_credit });
+
 function SignsTab() {
   const [groups, setGroups] = useState([]);
   const [signs, setSigns] = useState([]);
@@ -47,6 +51,10 @@ function SignsTab() {
   const [q, setQ] = useState('');
   const [noImage, setNoImage] = useState(false);
   const [edit, setEdit] = useState(null);
+  // Kartaga sudrab tashlash holati: { [id]: 'over' | 'busy' | 'ok' }
+  const [cards, setCards] = useState({});
+  const [gridMsg, setGridMsg] = useState(null);
+  const setCard = (id, v) => setCards((c) => ({ ...c, [id]: v }));
 
   const load = async () => {
     const [g, s] = await Promise.all([fetchJSON('/manage/rules/groups/'), fetchJSON('/manage/rules/signs/')]);
@@ -54,6 +62,36 @@ function SignsTab() {
     if (!group && g[0]) setGroup(g[0].id);
   };
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
+
+  // Fayl noto'g'ri joyga tashlansa brauzer uni ochib, sahifadan chiqib ketmasin
+  useEffect(() => {
+    const stop = (e) => { if (hasFiles(e)) e.preventDefault(); };
+    window.addEventListener('dragover', stop);
+    window.addEventListener('drop', stop);
+    return () => { window.removeEventListener('dragover', stop); window.removeEventListener('drop', stop); };
+  }, []);
+
+  // Rasm yuklandi/o'chirildi: ro'yxat va ochiq muharrir darhol yangilanadi
+  const applyImage = (res) => {
+    setSigns((list) => list.map((x) => (x.id === res.id ? { ...x, ...imageFields(res) } : x)));
+    setEdit((e) => (e?.id === res.id ? { ...e, ...imageFields(res) } : e));
+  };
+
+  const dropOnCard = async (sign, file) => {
+    setGridMsg(null);
+    if (!file) { setCard(sign.id, null); return; }
+    setCard(sign.id, 'busy');
+    try {
+      const res = await uploadSignImage(sign.id, file);
+      applyImage(res);
+      setCard(sign.id, 'ok');
+      setTimeout(() => setCard(sign.id, null), 1800);
+      setGridMsg({ ok: true, text: `${sign.code} belgisiga rasm ${sign.image_url ? 'almashtirildi' : "qo'shildi"}.` });
+    } catch (e) {
+      setCard(sign.id, null);
+      setGridMsg({ ok: false, text: `${sign.code}: ${e.message}` });
+    }
+  };
 
   const k = q.trim().toLowerCase();
   const list = useMemo(() => signs.filter((s) => (k ? (s.code.startsWith(k) || (s.name_uz || '').toLowerCase().includes(k)) : s.group === group)
@@ -80,47 +118,155 @@ function SignsTab() {
             description_uz: '', description_ru: '', description_cry: '', order: 0, is_active: true })}
             className="px-3 py-2 rounded-md bg-blue-600 text-white text-sm whitespace-nowrap">＋ Belgi</button>
         </div>
+        <p className="text-xs text-slate-400">Rasm faylini kerakli belgining ustiga sudrab tashlang, shu zahoti yuklanadi.</p>
+        {gridMsg && (
+          <div role="status" className={`text-sm px-3 py-2 rounded-md ${gridMsg.ok ? 'bg-emerald-500/10 text-emerald-300' : 'bg-rose-500/10 text-rose-300'}`}>
+            {gridMsg.ok ? '✓ ' : ''}{gridMsg.text}
+          </div>
+        )}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-          {list.map((s) => (
-            <button key={s.id} onClick={() => setEdit({ ...s })}
-              className={`flex flex-col items-center gap-1 p-2 rounded-lg border text-white ${edit?.id === s.id ? 'border-blue-500 bg-slate-800' : 'border-slate-700 bg-slate-900/70 hover:border-slate-500'} ${s.is_active ? '' : 'opacity-50'}`}>
-              {s.image_url ? <img src={s.image_url} alt={s.code} className="w-16 h-16 object-contain bg-white rounded" />
-                : <span className="w-16 h-16 flex items-center justify-center rounded border-2 border-dashed border-rose-400 text-rose-300 text-sm font-bold">{s.code}</span>}
-              <span className="text-xs text-blue-300 font-bold">{s.code}</span>
-              <span className="text-[11px] leading-tight text-center line-clamp-2">{s.name_uz}</span>
-            </button>
-          ))}
+          {list.map((s) => {
+            const st = cards[s.id];
+            const frame = st === 'over' ? 'border-blue-400 bg-blue-500/15 ring-2 ring-blue-400/60'
+              : st === 'ok' ? 'border-emerald-400 bg-emerald-500/10'
+                : edit?.id === s.id ? 'border-blue-500 bg-slate-800' : 'border-slate-700 bg-slate-900/70 hover:border-slate-500';
+            return (
+              <button key={s.id} onClick={() => setEdit({ ...s })}
+                onDragOver={(e) => { if (!hasFiles(e)) return; e.preventDefault(); if (st !== 'over' && st !== 'busy') setCard(s.id, 'over'); }}
+                onDragLeave={(e) => { if (st === 'over' && !e.currentTarget.contains(e.relatedTarget)) setCard(s.id, null); }}
+                onDrop={(e) => { e.preventDefault(); if (st !== 'busy') dropOnCard(s, firstImageFile(e.dataTransfer.files) || e.dataTransfer.files[0]); }}
+                className={`relative flex flex-col items-center gap-1 p-2 rounded-lg border text-white ${frame} ${s.is_active ? '' : 'opacity-50'}`}>
+                {s.image_url ? <img src={s.image_url} alt={s.code} className="w-16 h-16 object-contain bg-white rounded" />
+                  : <span className="w-16 h-16 flex items-center justify-center rounded border-2 border-dashed border-rose-400 text-rose-300 text-sm font-bold">{s.code}</span>}
+                <span className="text-xs text-blue-300 font-bold">{s.code}</span>
+                <span className="text-[11px] leading-tight text-center line-clamp-2">{s.name_uz}</span>
+                {(st === 'over' || st === 'busy') && (
+                  <span className="absolute inset-0 rounded-lg flex items-center justify-center bg-slate-950/75 text-sm font-semibold text-blue-100 pointer-events-none">
+                    {st === 'busy' ? 'Yuklanmoqda…' : 'Qo\u2018yib yuboring'}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
-      {edit && <SignEditor key={edit.id || 'new'} sign={edit} groups={groups} onClose={() => setEdit(null)} onSaved={(s) => { setEdit(s); load(); }} />}
+      {edit && <SignEditor key={edit.id || 'new'} sign={edit} groups={groups} onClose={() => setEdit(null)}
+        onImage={applyImage} onSaved={(s) => { setEdit(s); load(); }} />}
     </div>
   );
 }
 
-function SignEditor({ sign, groups, onClose, onSaved }) {
+/** Belgi rasmi: sudrab tashlash, Ctrl+V yoki fayl tanlash. Yuklash darhol bo'ladi. */
+function SignImageField({ sign, onImage }) {
+  const [dragging, setDragging] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState(null);
+  const [credit, setCredit] = useState('');
+  const inputRef = useRef(null);
+  const saved = !!sign.id;
+
+  const handle = async (file) => {
+    if (!file || busy) return;
+    if (!saved) { setStatus({ ok: false, text: "Avval belgini saqlang, keyin rasm qo'shing." }); return; }
+    setBusy(true); setStatus(null);
+    try {
+      const res = await uploadSignImage(sign.id, file, credit);
+      onImage(res); setCredit('');
+      setStatus({ ok: true, text: sign.image_url ? 'Rasm almashtirildi.' : "Rasm qo'shildi." });
+    } catch (e) {
+      setStatus({ ok: false, text: e.message });
+    } finally { setBusy(false); }
+  };
+
+  const remove = async () => {
+    if (!confirm(`${sign.code} belgisining rasmi o'chirilsinmi?`)) return;
+    setBusy(true); setStatus(null);
+    try {
+      const res = await deleteResource(`/manage/rules/signs/${sign.id}/image/`);
+      refreshSigns(); onImage(res);
+      setStatus({ ok: true, text: "Rasm o'chirildi." });
+    } catch (e) {
+      setStatus({ ok: false, text: `Rasm o'chirilmadi: ${e.message}` });
+    } finally { setBusy(false); }
+  };
+
+  // Ctrl+V: nusxalangan rasm shu belgiga qo'yiladi (izoh matni yoki maydon ichida emas)
+  // (har renderda qayta ulanadi — doim joriy holat bilan ishlaydi)
+  useEffect(() => {
+    const onPaste = (e) => {
+      if (e.target?.closest?.('.ck, input, textarea, select, [contenteditable="true"]')) return;
+      const file = firstImageFile(e.clipboardData?.files);
+      if (file) { e.preventDefault(); handle(file); }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  });
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        onDragOver={(e) => { if (hasFiles(e)) { e.preventDefault(); if (!dragging) setDragging(true); } }}
+        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false); }}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); handle(firstImageFile(e.dataTransfer.files) || e.dataTransfer.files[0]); }}
+        className={`relative flex items-center gap-4 p-3 rounded-lg border-2 border-dashed transition-colors ${dragging ? 'border-blue-400 bg-blue-500/10' : 'border-slate-600 bg-slate-800/60'}`}>
+        <div className="w-28 h-28 shrink-0 rounded-md bg-white flex items-center justify-center overflow-hidden">
+          {sign.image_url
+            ? <img src={sign.image_url} alt={`${sign.code} belgisi`} className="w-full h-full object-contain" />
+            : <span className="px-2 text-center text-xs text-slate-500">Rasm hali yo&apos;q</span>}
+        </div>
+        <div className="flex flex-col gap-2 min-w-0 text-sm">
+          <p className="text-slate-200 leading-snug">
+            {saved
+              ? <>Rasmni shu yerga sudrab tashlang yoki nusxalab <kbd className="px-1 rounded bg-slate-700 text-xs">Ctrl+V</kbd> bosing.</>
+              : "Rasm qo'shish uchun avval belgini saqlang."}
+          </p>
+          <div className="flex gap-2 flex-wrap">
+            <button type="button" onClick={() => inputRef.current?.click()} disabled={!saved || busy}
+              className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 font-semibold disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-300">
+              {sign.image_url ? 'Boshqa rasm tanlash' : 'Fayl tanlash'}
+            </button>
+            {sign.image_url && (
+              <button type="button" onClick={remove} disabled={busy}
+                className="px-3 py-1.5 rounded-md text-rose-300 hover:bg-rose-500/10 disabled:opacity-50">O&apos;chirish</button>
+            )}
+          </div>
+          <span className="text-xs text-slate-400">SVG, PNG, WEBP yoki JPG. Kvadrat, oq yoki shaffof fon.</span>
+        </div>
+        <input ref={inputRef} type="file" accept=".svg,.png,.webp,.jpg,.jpeg" className="hidden"
+          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; handle(f); }} />
+        {(dragging || busy) && (
+          <div className="absolute inset-0 rounded-lg flex items-center justify-center bg-slate-950/80 font-semibold text-blue-100 pointer-events-none">
+            {busy ? 'Yuklanmoqda…' : saved ? 'Qo\u2018yib yuboring, rasm yuklanadi' : 'Avval belgini saqlang'}
+          </div>
+        )}
+      </div>
+      <input className={inputCls} placeholder="Rasm manbai, masalan Wikimedia Commons (ixtiyoriy)" value={credit}
+        onChange={(e) => setCredit(e.target.value)} disabled={!saved || busy} />
+      {sign.image_credit && <span className="text-xs text-slate-400">Hozirgi rasm manbai: {sign.image_credit}</span>}
+      {status && (
+        <span role="status" className={`text-sm ${status.ok ? 'text-emerald-300' : 'text-rose-300'}`}>
+          {status.ok ? '✓ ' : ''}{status.text}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function SignEditor({ sign, groups, onClose, onSaved, onImage }) {
   const [s, setS] = useState(sign);
   const [lang, setLang] = useState('uz');
   const [msg, setMsg] = useState('');
-  const [credit, setCredit] = useState('');
   const set = (k, v) => setS((p) => ({ ...p, [k]: v }));
 
   const save = async () => {
     setMsg('');
     try {
-      const body = { ...s }; delete body.image; delete body.image_url;
+      // Rasm va uning manbai alohida (darhol) saqlanadi — bu yerda yuborilmaydi
+      const body = { ...s }; delete body.image; delete body.image_url; delete body.image_credit;
       const saved = s.id ? await patchJSON(`/manage/rules/signs/${s.id}/`, body) : await postJSON('/manage/rules/signs/', body);
+      refreshSigns();
       setMsg('Saqlandi ✓'); onSaved(saved);
     } catch (e) { setMsg(`Xato: ${e.message} (raqam takrorlanmasin)`); }
-  };
-  const upload = async (file) => {
-    if (!s.id) { setMsg('Avval saqlang'); return; }
-    const fd = await uploadFile(`/manage/rules/signs/${s.id}/image/`, file, 'file').catch((e) => ({ error: e.message }));
-    if (fd.error) { setMsg(fd.error); return; }
-    if (credit) await patchJSON(`/manage/rules/signs/${s.id}/`, { image_credit: credit });
-    setMsg('Rasm yuklandi ✓'); onSaved({ ...fd, image_credit: credit || fd.image_credit });
-  };
-  const removeImage = async () => {
-    const res = await deleteResource(`/manage/rules/signs/${s.id}/image/`); onSaved(res);
   };
   const remove = async () => {
     if (!confirm(`${s.code} belgisi o'chirilsinmi?`)) return;
@@ -131,7 +277,7 @@ function SignEditor({ sign, groups, onClose, onSaved }) {
     <div className="w-[480px] shrink-0 sticky top-4 flex flex-col gap-2 p-4 rounded-xl bg-slate-900 border border-slate-700 text-white max-h-[calc(100vh-120px)] overflow-auto">
       <div className="flex justify-between items-center">
         <b>{s.id ? `Belgi ${s.code}` : 'Yangi belgi'}</b>
-        <button onClick={onClose} className="text-slate-400">✕</button>
+        <button onClick={onClose} className="text-slate-400" aria-label="Yopish">✕</button>
       </div>
       <div className="flex gap-2">
         <input className={inputCls} placeholder="Raqam (3.1)" value={s.code} onChange={(e) => set('code', e.target.value)} />
@@ -139,16 +285,8 @@ function SignEditor({ sign, groups, onClose, onSaved }) {
           {groups.map((g) => <option key={g.id} value={g.id}>{g.num}. {g.name_uz}</option>)}
         </select>
       </div>
-      <div className="flex items-center gap-3 p-2 rounded bg-slate-800">
-        {s.image_url ? <img src={s.image_url} alt="" className="w-24 h-24 object-contain bg-white rounded" />
-          : <span className="w-24 h-24 flex items-center justify-center rounded border-2 border-dashed border-slate-500 text-xs text-slate-400">Rasm yo'q</span>}
-        <div className="flex flex-col gap-1 text-xs flex-1">
-          <input type="file" accept=".svg,.png,.webp,.jpg,.jpeg" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-          <input className={inputCls} placeholder="Rasm manbai (ixtiyoriy)" value={credit} onChange={(e) => setCredit(e.target.value)} />
-          {s.image_url && <button onClick={removeImage} className="text-red-300 text-left">Rasmni o'chirish</button>}
-          {s.image_credit && <span className="text-slate-400">{s.image_credit}</span>}
-        </div>
-      </div>
+      {/* Rasm har doim ro'yxatdagi joriy holatdan olinadi (kartaga tashlansa ham yangilanadi) */}
+      <SignImageField sign={{ ...s, ...imageFields(sign) }} onImage={onImage} />
       <LangTabs value={lang} onChange={setLang} />
       <input className={inputCls} placeholder="Nomi" value={s[`name_${lang}`] || ''} onChange={(e) => set(`name_${lang}`, e.target.value)} />
       <RichEditor key={`${s.id}-${lang}`} value={s[`description_${lang}`] || ''} signs

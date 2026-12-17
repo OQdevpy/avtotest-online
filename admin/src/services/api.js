@@ -252,13 +252,22 @@ export async function deleteResource(url) {
   return null;
 }
 
-export async function uploadFile(url, file, fieldName = 'file') {
+export async function uploadFile(url, file, fieldName = 'file', extra = {}) {
   const formData = new FormData();
   formData.append(fieldName, file);
+  Object.entries(extra).forEach(([k, v]) => { if (v != null && v !== '') formData.append(k, v); });
   const res = await apiFetch(url, {
     method: 'POST',
     body: formData,
   });
-  if (!res.ok) throw new Error(`Yuklash xatosi: ${res.status}`);
+  if (!res.ok) {
+    // Backend sababini ko'rsatamiz (masalan, "Ruxsat etilgan: svg, png, ...")
+    let detail = '';
+    try {
+      const data = await res.json();
+      detail = data.detail || Object.values(data).flat().join(' ');
+    } catch { /* javob JSON emas */ }
+    throw new Error(detail || `Yuklash xatosi: ${res.status}`);
+  }
   return res.json();
 }

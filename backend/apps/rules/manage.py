@@ -9,6 +9,8 @@
 Matn maydonlari CKEditor HTML'i bo'lishi mumkin — saqlashdan oldin tozalanadi.
 """
 
+import uuid
+
 from django.db import transaction
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status, viewsets
@@ -131,7 +133,10 @@ class SignViewSet(_Base):
                 raise ValidationError({"file": f"Ruxsat etilgan: {', '.join(SIGN_IMAGE_EXT)}"})
             if sign.image:
                 sign.image.delete(save=False)
-            sign.image.save(f"{sign.code}.{ext}", file, save=False)
+            # Har yuklashda yangi nom (3.1-a1b2c3d4.png): manzil o'zgaradi, shuning uchun
+            # admin, ilova va saytda eski rasm keshdan chiqib qolmaydi
+            # (nginx /media/ ni 30 kun keshlaydi, ilovalar rasmni manzil bo'yicha saqlaydi).
+            sign.image.save(f"{sign.code}-{uuid.uuid4().hex[:8]}.{ext}", file, save=False)
             sign.image_credit = request.data.get("credit", "")[:255]
         sign.save(update_fields=["image", "image_credit"])
         return Response(self.get_serializer(sign).data)

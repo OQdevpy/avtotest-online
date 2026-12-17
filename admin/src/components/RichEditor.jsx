@@ -11,7 +11,8 @@ import {
 } from 'ckeditor5';
 import uzTranslations from 'ckeditor5/translations/uz.js';
 import 'ckeditor5/ckeditor5.css';
-import { uploadFile, fetchJSON } from '../services/api';
+import { uploadFile } from '../services/api';
+import { loadSigns } from '../utils/signs';
 
 // Rang palitrasi — ilovadagi ranglar bilan mos
 const COLORS = [
@@ -19,15 +20,6 @@ const COLORS = [
   { color: '#2563EB', label: 'Ko\'k' }, { color: '#D97706', label: 'Sariq' },
   { color: '#7C3AED', label: 'Binafsha' }, { color: '#111827', label: 'Qora' },
 ];
-
-// Belgilar ro'yxati bir marta yuklanadi (muharrir va tanlash oynasi uchun umumiy)
-let signsPromise = null;
-function loadSigns() {
-  if (!signsPromise) {
-    signsPromise = fetchJSON('/manage/rules/signs/').catch(() => { signsPromise = null; return []; });
-  }
-  return signsPromise;
-}
 
 const SIGN_IMG = /<img\b[^>]*\bdata-sign="([\d.]+)"[^>]*>/g;
 
