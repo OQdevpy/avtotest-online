@@ -171,7 +171,7 @@ const OraliqLessonDetailComponent = ({ oraliqLessontest, banner = "", lessonTitl
       </div>
       <div className="min-h-20">
         <div className="flex flex-col md:flex-row justify-between gap-4">
-          <div className="flex flex-col gap-2 md:w-1/3 sm:w-1/2 w-full">
+          <div className="flex flex-col gap-2 md:w-1/3 sm:w-1/2 w-full flex-grow">
             {currentItem.answers &&
               currentItem.answers.map((answer, index) => (
                 <div
