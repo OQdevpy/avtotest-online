@@ -132,6 +132,7 @@ function createWindow() {
   win.webContents.on('before-input-event', (event, input) => {
     const validKeys = [
       'Enter', 'Backspace', 'ArrowLeft', 'ArrowRight', // Harakat uchun tugmalar
+      'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', // Variant tanlash (F1 — 1-variant ...)
       ...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('') // Faqat harflar va sonlar
     ];
 

@@ -67,7 +67,7 @@ const OraliqLessonDetailComponent = ({ oraliqLessontest }) => {
   const currentItem = data[activeIndex];
   
   return (
-    <div className="container max-w-full  flex flex-col gap-5 ">
+    <div className="test-screen container max-w-full flex flex-col gap-5">
       <div className="flex flex-col gap-0.5">
         <div className="flex justify-between gap-2 items-center">
           <h2 className="text-xl md:text-lg font-bold text-red-100 ">
@@ -123,7 +123,7 @@ const OraliqLessonDetailComponent = ({ oraliqLessontest }) => {
                   </span>
 
                   <h2
-                    className=" p-1 rounded-sm border-blue-900 text-white bg-blue-950/75 min-h-full"
+                    className=" p-1 rounded-sm border-blue-900 text-white font-medium bg-[#021528]/90 min-h-full"
                     style={{
                       border: "1px solid #000",
                       fontSize: "17px",

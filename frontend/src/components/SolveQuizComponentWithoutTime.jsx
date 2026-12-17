@@ -78,6 +78,28 @@ const SolveQuizComponentWithoutTime = ({ data, showExplanation = true, maxMistak
 
   useEffect(() => {
     const handleKeyDown = (event) => {
+      // F1, F2, ... — shu raqamli variantni belgilaydi (kompyuter klaviaturasi).
+      // Imtihon panelida: birinchi bosish tanlaydi, xuddi shu F yoki Enter — tasdiqlaydi.
+      const fKey = /^F([1-9])$/.exec(event.key);
+      const blocked = isAnswered(activeIndex) || failed || showResult;
+      if (fKey) {
+        event.preventDefault();
+        const i = Number(fKey[1]) - 1;
+        const answers = variant[activeIndex]?.answers || [];
+        if (blocked || i >= answers.length) return;
+        if (answerPanel && selected[activeIndex] === i) {
+          checkAnswers(answers[i], i, activeIndex);
+        } else {
+          selectAnswer(i, activeIndex);
+        }
+        return;
+      }
+      if (event.key === "Enter" && answerPanel && !blocked && selected[activeIndex] !== undefined) {
+        event.preventDefault();
+        const i = selected[activeIndex];
+        checkAnswers(variant[activeIndex].answers[i], i, activeIndex);
+        return;
+      }
       if (event.key === "ArrowRight") {
         handleNext();
       } else if (event.key === "ArrowLeft") {
@@ -91,7 +113,7 @@ const SolveQuizComponentWithoutTime = ({ data, showExplanation = true, maxMistak
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [activeIndex]);
+  });
 
   // Close description modal when changing questions
   useEffect(() => {
@@ -173,7 +195,7 @@ const SolveQuizComponentWithoutTime = ({ data, showExplanation = true, maxMistak
   }
 
   return (
-    <div className="container max-w-full flex flex-col gap-5">
+    <div className="test-screen container max-w-full flex flex-col gap-5">
       <div className="flex flex-col gap-0.5">
         <div className="flex justify-between gap-2 items-center">
           <h2 className="text-xl font-bold text-red-100">
@@ -235,7 +257,7 @@ const SolveQuizComponentWithoutTime = ({ data, showExplanation = true, maxMistak
                   F{index + 1}
                 </span>
                 <h2
-                  className="p-1 rounded-sm border-blue-900 text-white bg-blue-950/75 min-h-full hover:bg-blue-950"
+                  className="p-1 rounded-sm border-blue-900 text-white font-medium bg-[#021528]/90 min-h-full hover:bg-[#0b2d4d]"
                   style={{
                     border: "1px solid #000",
                     fontSize: "17px",

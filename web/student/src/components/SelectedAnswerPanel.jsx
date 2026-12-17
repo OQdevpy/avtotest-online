@@ -19,7 +19,7 @@ const SelectedAnswerPanel = ({ index, text, onConfirm }) => (
       F{index + 1}
     </span>
     <div
-      className="flex-1 p-3 text-white flex items-center bg-blue-950/80 hover:bg-blue-950"
+      className="flex-1 p-3 text-white font-medium flex items-center bg-[#021528]/95 hover:bg-[#0b2d4d]"
       style={{ border: "1px solid #000", fontSize: "16px", lineHeight: "1.4" }}
     >
       {text}
