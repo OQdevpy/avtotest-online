@@ -59,14 +59,12 @@ const ImageComponent = ({ currentItem }) => {
 
   return (
     <div
-      className={`md:w-[60%] w-full flex items-center justify-center ${noImage ? "bg-[#0a1422] overflow-hidden rounded-lg border-[3px] border-white" : "bg-white"}`}
+      className={`md:w-[60%] w-full flex items-center justify-center overflow-hidden rounded-lg border-[3px] border-white ${noImage ? "bg-[#0a1422]" : "bg-white"}`}
       style={{
         maxHeight: containerHeight,
         minHeight: containerHeight,
-        // Rasmsiz savol kartasi: oq chegara + yumshoq ko'k nur (fonda ajralib tursin)
-        boxShadow: noImage
-          ? "0 0 0 1px rgba(255,255,255,0.25), 0 8px 28px rgba(0,0,0,0.55), 0 0 24px rgba(90,170,235,0.25)"
-          : "0 0 10px rgba(0, 0, 0, 0.1)",
+        // Har bir rasm kartasi: oq chegara + yumshoq ko'k nur (fonda ajralib tursin)
+        boxShadow: "0 0 0 1px rgba(255,255,255,0.25), 0 8px 28px rgba(0,0,0,0.55), 0 0 24px rgba(90,170,235,0.25)",
       }}
     >
       <img
