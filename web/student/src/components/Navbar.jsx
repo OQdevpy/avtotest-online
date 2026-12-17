@@ -1,19 +1,23 @@
 import React from 'react';
 import Logo from './Logo';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { LiaBarsSolid, LiaTimesSolid } from "react-icons/lia";
 import { useCustomContext } from '../context/TestContext';
 import Lang from './Lang';
 import UpdatedDate from './UpdatedDate';
 import LogOut from './LogOut'; // Import the LogOut component
 
+// Test (savol) ekranlarida logo ko'rsatilmaydi — joyi saqlanadi, navbar siljimaydi
+const TEST_SCREEN = /^\/(lesson-detail\/|variants\/[^\/]|solve-quiz|solve-oraliq\/|solve-test|blits\/)/;
+
 function Navbar() {
+    const isTestScreen = TEST_SCREEN.test(useLocation().pathname);
     const { active, setActive, getTranslation } = useCustomContext();
     return (
         <nav className="py-2 h-16 shadow-md sticky top-0 z-50 bg-blue-800/30 backdrop-blur-sm">
             <div className="container flex items-center justify-between h-full">
                 <div className='w-28 h-full flex items-center'>
-                    <Logo />
+                    {!isTestScreen && <Logo />}
                 </div>
                 <div className="hidden md:flex grow justify-center gap-5">
                     <NavLink to='/' className={`flex items-center uppercase text-white font-semibold`}>

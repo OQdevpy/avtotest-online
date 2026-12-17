@@ -24,7 +24,7 @@ const ContextProvider = ({ children }) => {
     // Rasmsiz savollar uchun: har 10 soniyada faralari chaqnaydigan mashina (animatsion WebP)
     const DefaultImge = './static-images/no-image.webp'
     // Savol (test) ekranlari foni — imtihon dasturiga o'xshash
-    const TestBackground = './static-images/test-bg.jpg'
+    const TestBackground = './static-images/test-bg-2.jpg'
     const Background = './static-images/romo-sagan-thumb.jpg'
     const bgLogo = './static-images/removebg.png'
 
