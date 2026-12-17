@@ -235,7 +235,7 @@ const SolveQuizComponentWithoutTime = ({ data, showExplanation = true, maxMistak
                   F{index + 1}
                 </span>
                 <h2
-                  className="p-1 rounded-sm border-blue-900 text-white bg-blue-950/40 min-h-full hover:bg-blue-950"
+                  className="p-1 rounded-sm border-blue-900 text-white bg-blue-950/75 min-h-full hover:bg-blue-950"
                   style={{
                     border: "1px solid #000",
                     fontSize: "17px",
