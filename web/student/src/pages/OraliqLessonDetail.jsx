@@ -8,7 +8,7 @@ import { useParams } from "react-router-dom";
 
 
 function OraliqLessonDetail() {
-    const { oraliqLessontest, fetchOraliqLessonTest,Background } = useCustomContext();
+    const { oraliqLessontest, fetchOraliqLessonTest,TestBackground } = useCustomContext();
     const params = useParams();
 
     useEffect(() => {
@@ -18,7 +18,7 @@ function OraliqLessonDetail() {
 
     return (
         <div style={{
-            backgroundImage: `url(${Background})`,
+            backgroundImage: `url(${TestBackground})`,
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
             overflow: 'hidden',
@@ -26,7 +26,7 @@ function OraliqLessonDetail() {
         }}>
             <Navbar />
             <div
-                className="bg-gray-950/90 max-w-full w-full  h-full "
+                className="bg-gray-950/25 max-w-full w-full  h-full "
                 style={{
                     // margin: '1rem', 
                     // marginBottom:'0.5rem',

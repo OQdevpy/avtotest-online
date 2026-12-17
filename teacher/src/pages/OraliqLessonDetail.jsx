@@ -9,7 +9,7 @@ import { oraliqdarslar_db } from '../utils/dataLoader';
 
 
 function OraliqLessonDetail() {
-    const { oraliqLessontest, fetchOraliqLessonTest, Background, getTranslationValue } = useCustomContext();
+    const { oraliqLessontest, fetchOraliqLessonTest, TestBackground, getTranslationValue } = useCustomContext();
     const params = useParams();
     // Dars banneri (admin'da yuklanadi) — savollardan oldin katta ko'rsatiladi
     const lesson = oraliqdarslar_db.find((item) => item.id == params.id);
@@ -21,7 +21,7 @@ function OraliqLessonDetail() {
 
     return (
         <div style={{
-            backgroundImage: `url(${Background})`,
+            backgroundImage: `url(${TestBackground})`,
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
             overflow: 'hidden',
@@ -29,7 +29,7 @@ function OraliqLessonDetail() {
         }}>
             <Navbar />
             <div
-                className="bg-gray-950/90 max-w-full w-full  h-full "
+                className="bg-gray-950/25 max-w-full w-full  h-full "
                 style={{
                     // margin: '1rem', 
                     // marginBottom:'0.5rem',

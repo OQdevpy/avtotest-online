@@ -11,7 +11,7 @@ import {
 
 function BlitsTest() {
     const { blitsId } = useParams();
-    const { Background } = useCustomContext();
+    const { TestBackground } = useCustomContext();
     const [solveTest, setSolveTest] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -70,7 +70,7 @@ function BlitsTest() {
     return (
         <div
             style={{
-                backgroundImage: `url(${Background})`,
+                backgroundImage: `url(${TestBackground})`,
                 backgroundSize: 'cover',  // Ensures the image covers the entire container
                 backgroundRepeat: 'no-repeat',  // Prevents the image from repeating
                 backgroundAttachment: 'fixed',  // Keeps the background image fixed when scrolling
@@ -81,7 +81,7 @@ function BlitsTest() {
             }}>
             <Navbar />
             <div
-                className="bg-gray-950/90 max-w-full min-h-full"
+                className="bg-gray-950/25 max-w-full min-h-full"
             >
                 <SolveQuizComponentWithoutTime data={solveTest} showExplanation={false} />
                 <Outlet />

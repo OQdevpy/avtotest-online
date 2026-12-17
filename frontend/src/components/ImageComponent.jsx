@@ -8,6 +8,8 @@ const ImageComponent = ({ currentItem, overlay = null }) => {
   const [isImageLarge, setIsImageLarge] = useState(false);
   const [containerHeight, setContainerHeight] = useState("560px"); // Default height
   const { DefaultImge, media_path } = useCustomContext();
+  // Rasmsiz savol: animatsion zaglushka butun maydonni qoplaydi
+  const noImage = !currentItem.image;
 
   useEffect(() => {
     // Function to set container height based on viewport height
@@ -59,7 +61,7 @@ const ImageComponent = ({ currentItem, overlay = null }) => {
 
   return (
     <div
-      className="relative md:w-[60%] w-full flex items-center justify-center bg-white"
+      className={`relative md:w-[60%] w-full flex items-center justify-center ${noImage ? "bg-[#0a1422] overflow-hidden" : "bg-white"}`}
       style={{
         maxHeight: containerHeight,
         minHeight: containerHeight,
@@ -69,7 +71,9 @@ const ImageComponent = ({ currentItem, overlay = null }) => {
       <img
         src={currentItem.image ? media_path + currentItem.image : DefaultImge}
         alt={currentItem.image}
-        className={`${isImageLarge ? "object-fill" : "object-none"} w-full ${currentItem.image.height > 500 ? "h-full" : ""}`}
+        className={noImage
+          ? "w-full h-full object-cover"
+          : `${isImageLarge ? "object-fill" : "object-none"} w-full ${currentItem.image.height > 500 ? "h-full" : ""}`}
         style={{
           maxWidth: "100%",
           maxHeight: "100%",                                                                                                                                                                                                                                                                                                                                                                                 

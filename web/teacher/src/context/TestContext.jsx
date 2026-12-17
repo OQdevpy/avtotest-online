@@ -22,7 +22,10 @@ const ContextProvider = ({ children }) => {
     const media_path = `${(import.meta.env.VITE_MEDIA_BASE_URL || '').replace(/\/+$/, '')}/media/`;
 
     // Fon va logo — ilova ichidagi statik rasmlar
-    const DefaultImge = './static-images/default_image.jpg'
+    // Rasmsiz savollar uchun: har 10 soniyada faralari chaqnaydigan mashina (animatsion WebP)
+    const DefaultImge = './static-images/no-image.webp'
+    // Savol (test) ekranlari foni — imtihon dasturiga o'xshash
+    const TestBackground = './static-images/test-bg.jpg'
     const Background = './static-images/romo-sagan-thumb.jpg'
     const bgLogo = './static-images/removebg.png'
 
@@ -432,6 +435,7 @@ const ContextProvider = ({ children }) => {
             value={{
                 // static-images
                 DefaultImge,
+                TestBackground,
                 bgLogo,
                 Background,
                 media_path,

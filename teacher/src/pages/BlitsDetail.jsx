@@ -8,7 +8,7 @@ import { useParams } from "react-router-dom";
 
 
 function BlitsDetail() {
-    const { blitsTest, fetchBlitsTest, Background } = useCustomContext();
+    const { blitsTest, fetchBlitsTest, TestBackground } = useCustomContext();
     const params = useParams();
 
     useEffect(() => {
@@ -17,7 +17,7 @@ function BlitsDetail() {
 
     return (
         <div style={{
-            backgroundImage: `url(${Background})`,
+            backgroundImage: `url(${TestBackground})`,
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
             overflow: 'hidden',
@@ -25,7 +25,7 @@ function BlitsDetail() {
         }}>
             <Navbar />
             <div
-                className="bg-gray-950/90 max-w-full w-full  h-full "
+                className="bg-gray-950/25 max-w-full w-full  h-full "
             >
                 <OraliqLessonDetailComponent oraliqLessontest={{ oraliqLessontest: blitsTest }} />
                 <Outlet />

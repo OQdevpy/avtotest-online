@@ -7,7 +7,7 @@ import SolveQuizComponentWithoutTime from "../components/SolveQuizComponentWitho
 
 
 function SolveQuiz() {
-    const { Background } = useCustomContext();
+    const { TestBackground } = useCustomContext();
 
     const location = useLocation();
     const { data, time } = location.state || {};
@@ -16,7 +16,7 @@ function SolveQuiz() {
     return (
         <div
             style={{
-                backgroundImage: `url(${Background})`,
+                backgroundImage: `url(${TestBackground})`,
                 backgroundSize: 'cover',  // Ensures the image covers the entire container
                 backgroundRepeat: 'no-repeat',  // Prevents the image from repeating
                 backgroundAttachment: 'fixed',  // Keeps the background image fixed when scrolling
@@ -27,7 +27,7 @@ function SolveQuiz() {
             }}>
             <Navbar />
             <div
-                className="bg-gray-950/90 max-w-full h-full"
+                className="bg-gray-950/25 max-w-full h-full"
                 style={{
                     // margin: '1rem', // Removed unnecessary margin
                     // marginBottom: '0.5rem',
